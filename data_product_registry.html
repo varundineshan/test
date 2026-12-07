@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Product Registry Prototype</title>
+<style>
+/* Matches the sprint 1 / sprint 2 Marketplace mockups: mauve rail, light workspace, burgundy links, pale status chips */
+:root{color-scheme:light;--bg:#f6f6f7;--panel:#ffffff;--ink:#2d3340;--mute:#6b7280;--line:#e5e2e6;--soft:#faf8fa;--brand:#7a4670;--brand2:#8b2a4a;--rail:#6e3f66;--railActive:rgba(255,255,255,.22);--pink:#f6e3ec;--focus:#2f6fde}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;color:#2d3340;font-weight:600}
+h1{font-size:28px;line-height:1.15}h2{font-size:17px}h3{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--brand2)}
+.app{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:100%}
+.rail{background:linear-gradient(180deg,#74446b,#653a5e);color:#fff;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:10px;align-items:center;padding:0 6px 26px}
+.mark{width:34px;height:34px;border-radius:6px;background:#e9e6ea;color:#6e3f66;display:grid;place-items:center;font-weight:700;font-size:18px}
+.logo b{display:block;font-size:18px;letter-spacing:.02em}.logo small{opacity:.8;font-size:10.5px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{all:unset;cursor:pointer;padding:11px 14px;border-radius:7px;font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.92)}
+.nav button:hover{background:rgba(255,255,255,.1)}.nav button.on{background:var(--railActive);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.nav button:focus-visible{outline:2px solid #fff}
+.navcount{background:#fff;color:var(--rail);border-radius:10px;font-size:11.5px;font-weight:700;padding:0 7px}
+.who{margin-top:auto;display:flex;gap:10px;align-items:center;padding:14px 6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.av{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
+.who b{font-size:13px}.who small{display:block;opacity:.8;font-size:11.5px}
+.main{display:flex;flex-direction:column}
+.top{display:flex;align-items:center;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.crumb{color:var(--mute);font-size:12.5px}.crumb b{color:var(--ink);font-weight:600;margin-right:4px}
+.wrap{padding:28px max(2.5vw,16px) 48px;max-width:1340px;width:100%;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head>div:first-child{flex:1 1 420px}
+.head p{margin:6px 0 0;color:var(--mute);font-size:13px}
+.btn{border:1px solid #d9d4da;background:#fff;border-radius:7px;padding:8px 15px;font-weight:600;cursor:pointer;min-height:36px;white-space:nowrap;font-size:13.5px;color:#2d3340}
+.btn:hover{background:var(--soft)}
+td .btn{padding:5px 11px;min-height:32px;font-size:13px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:#653a5e}
+.btn.warn{color:#9b1c2e;border-color:#e7b9c0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--brand2);font-weight:600;cursor:pointer;padding:4px 0;text-align:left}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 1px 2px rgba(40,20,40,.04)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:20px}
+.fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fhead h2{font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#2d3340}
+select,input[type=text],textarea{font-weight:400;border:1px solid #dcd7dd;background:#fff;border-radius:6px;padding:8px 11px;font-size:14px;min-height:38px;width:100%}
+select:focus,input:focus,textarea:focus{border-color:#b77a9b;box-shadow:0 0 0 3px #f3dde8;outline:0}
+textarea{min-height:76px;resize:vertical}
+.err{border-color:#c8102e!important;background:#fff6f7}
+.errmsg{color:#c8102e;font-size:12px;font-weight:500}
+.scroll{overflow-x:auto}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:10.5px;color:#6b7280;font-weight:700;padding:11px 8px;border-bottom:1px solid var(--line);background:#f7f5f7;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fcfafc}
+.rt{font-weight:600;color:var(--brand2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.rt:hover{color:#6a1d36}
+.sub{color:var(--mute);font-size:12px}
+.chip{display:inline-block;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.pr{display:inline-block;background:#e9f0fb;color:#2b5ea7;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600}
+.age{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.age.g{color:#1c6b3a}.age.a{color:#8a5a00}.age.r{color:#b00020}.age.p{color:var(--mute)}
+.agesub{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:left;cursor:pointer}
+.stat:hover{border-color:#b77a9b}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;color:var(--brand)}
+.stat span{color:var(--mute);font-size:12.5px}
+.banner{border-radius:8px;padding:11px 14px;margin-bottom:14px;border:1px solid;font-size:13.5px}
+.banner.info{background:#eef4fd;border-color:#c9dbf5}
+.banner.warn{background:#fff7e9;border-color:#f1d6a8}
+.banner.bad{background:#fdeef0;border-color:#f1c0c7}
+.banner.ok{background:#ecf7f0;border-color:#bfe3cc}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px;margin:14px 0}
+.kv div small{display:block;color:var(--mute);font-size:11.5px}
+.sec{margin-top:18px}
+.sec h3{margin-bottom:6px}
+.qcard{border-left:3px solid #c27a9a}
+.pill{display:inline-block;background:var(--pink);color:#8b2a4a;border-radius:6px;padding:3px 10px;font-weight:700;font-size:13px;margin-bottom:6px}
+.qa{border-top:1px solid var(--line);padding:12px 0}
+.cqbox{margin-top:8px;border-left:3px solid var(--brand2);padding-left:10px}.cqbox textarea{width:100%;min-height:60px}
+.qa:first-of-type{border-top:0}
+.qa .q{font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px}
+.ans{font-size:11.5px;font-weight:700;border-radius:4px;padding:1px 8px}
+.ans.Yes{background:#e2f3e7;color:#1c6b3a}.ans.Partial{background:#fdf3d6;color:#7a5200}.ans.No{background:#fbe3e6;color:#9b1c2e}.ans.Unknown{background:#e9f0fb;color:#2b5ea7}.ans.none{background:#eee;color:#666}
+.flag{font-size:12px;color:#9a3b0c;font-weight:600}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 22px}
+.tl li::before{content:"";position:absolute;left:3px;top:6px;width:10px;height:10px;border-radius:50%;background:#c25a7c}
+.tl li::after{content:"";position:absolute;left:8px;top:18px;bottom:0;width:1px;background:#e3cdd7}
+.tl li:last-child::after{display:none}
+.tl li.ev::before{background:#fff;border:2px solid #c25a7c;width:6px;height:6px}
+.tl b{display:block;font-size:14px}.tl small{color:var(--mute);font-size:12px}
+.thread{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;background:var(--soft)}
+.thread .meta{font-size:12px;color:var(--mute)}
+.reply{margin-top:8px;padding-left:12px;border-left:2px solid #e3cdd7}
+.pend{color:#9a3b0c;font-weight:600;font-size:12px}
+.diff{list-style:none;padding:0;margin:0}
+.diff li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.diff li:first-child{border-top:0}
+.diff del{color:#9b1c2e;background:#fbe3e6;text-decoration:line-through;padding:0 3px;border-radius:3px}
+.diff ins{color:#1c6b3a;background:#e2f3e7;text-decoration:none;padding:0 3px;border-radius:3px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0 12px}
+.opt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;font-weight:600;font-size:13.5px}
+.opt:has(input:checked){border-color:#b77a9b;background:#fbf3f7}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+.fgrid .full{grid-column:1/-1}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:12px}
+.req{color:#c8102e}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3a2235;color:#fff;padding:10px 18px;border-radius:8px;font-weight:500;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.modal{position:fixed;inset:0;background:rgba(40,20,35,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.modal .card{max-width:460px;width:100%}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.vsel{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vsel button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.vsel button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.note{font-size:12px;color:var(--mute)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.pgs{display:flex;gap:4px;flex-wrap:wrap}
+.pg{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:34px;height:32px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer;color:#2d3340}
+.pg.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pg:disabled{opacity:.4;cursor:not-allowed}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.guide{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:10px}
+.guide li{display:flex;gap:10px;align-items:center;font-weight:600}
+.guide span{width:22px;height:22px;border-radius:50%;background:var(--pink);color:#8b2a4a;display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
+.certnote{border-left:3px solid #d9a441;background:#fff8ea;border-radius:6px;padding:12px 14px;font-size:12.5px}
+.certnote b{display:block;color:#7a4f00}
+@media(max-width:1080px){.grid2{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px}.logo{padding:0}.nav{flex-direction:row;flex-wrap:wrap}.who{display:none}}
+@media(max-width:600px){h1{font-size:23px}.fgrid,.qgrid{grid-template-columns:minmax(0,1fr)}table{font-size:12.5px}th,td{padding:8px 8px}}
+/* ---- Product Registry (new) ---- */
+.navlabel{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:16px 14px 2px;font-weight:700}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13.5px}
+.tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--brand2);border-bottom-color:var(--brand2)}
+.later{display:inline-block;background:#eeeaf2;color:#4f4466;border-radius:4px;padding:1px 7px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;vertical-align:middle}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.guide.plain li{font-weight:500;font-size:13px;align-items:flex-start}
+.guide.steps li.done span{background:#e2f3e7;color:#1c6b3a}
+.vlist{margin:8px 0 0;padding-left:18px}.vlist li{margin:4px 0}
+.vbad li::marker{color:#c8102e}.vwarn li::marker{color:#d9a441}
+pre.yaml{background:#2d2330;color:#f3e9f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:45vh;margin:10px 0 0}
+.modal .card.wide{max-width:640px}
+input[type=date]{font-weight:400;border:1px solid #dcd7dd;background:#fff;border-radius:6px;padding:8px 11px;font-size:14px;min-height:38px;width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="logo"><div class="mark" aria-hidden="true">C</div><div><b>CIBC</b><small>Data Product Marketplace</small></div></div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="who" id="who"></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="crumb" id="crumb"></div>
+    </div>
+    <main class="wrap" id="view"><p>Loading prototype…</p></main>
+  </div>
+</div>
+<div id="layer"></div>
+<!-- SAMPLE DATA: edit the JSON below and reload the page. -->
+<script type="application/json" id="sample-data">
+{
+ "_readme": "Sample data for the prototype. Edit any value below and reload the page. Dates use 'YYYY-MM-DD HH:MM'. Statuses must be one of: Draft, Submitted, In Review, Needs Clarification, Approved, Reuse-Enhance Existing, Declined, Withdrawn, Closed - No Response.",
+ "today": "2026-12-06",
+ "currentUser": {
+  "requesterPortal": "Sarah Thompson",
+  "governancePortal": "Michael Wong"
+ },
+ "users": {
+  "Sarah Thompson": {
+   "team": "Commercial Banking Analytics",
+   "ini": "ST"
+  },
+  "James Carter": {
+   "team": "Cards & Payments",
+   "ini": "JC"
+  },
+  "Michael Wong": {
+   "team": "Data Governance",
+   "ini": "MW",
+   "gov": true
+  },
+  "Daniel Morris": {
+   "team": "Data Governance",
+   "ini": "DM",
+   "gov": true
+  },
+  "Maya Chen": {
+   "team": "Data Governance",
+   "ini": "MC",
+   "gov": true
+  }
+ },
+ "config": {
+  "clarDays": 14,
+  "withdrawDays": 14,
+  "draftDays": 14,
+  "remindBefore": 3,
+  "amber": 5,
+  "red": 10,
+  "pageSize": 10
+ },
+ "domains": [
+  "Lending",
+  "Payments",
+  "Finance",
+  "Treasury",
+  "Customer",
+  "Risk",
+  "Wealth",
+  "Retail Banking",
+  "Privacy & Customer Data"
+ ],
+ "existingProducts": [
+  "DP-101 Customer 360",
+  "DP-104 Treasury Positions Daily",
+  "DP-118 Card Transactions Curated",
+  "DP-122 Branch Activity Mart",
+  "DP-130 Consent Registry"
+ ],
+ "qualificationQuestions": [
+  "Does the intent support a defined ongoing or future business need?",
+  "Could an existing product or asset satisfy all or part of the need?",
+  "Is the need expected to recur beyond a one-time analysis or initiative?",
+  "Does it support a priority outcome, operational process, or obligation?",
+  "Is there a sponsor willing to support and prioritize ongoing management?",
+  "Is there a proposed owner accountable for value and lifecycle?"
+ ],
+ "answerOptions": [
+  "Yes",
+  "Partial",
+  "No",
+  "Unknown"
+ ],
+ "nextIds": {
+  "req": 422,
+  "drf": 13
+ },
+ "requests": [
+  {
+   "id": "DRF-0012",
+   "owner": "Sarah Thompson",
+   "status": "Draft",
+   "savedAt": "2026-12-02 16:40",
+   "versions": [
+    {
+     "v": 0,
+     "at": "2026-12-02 16:40",
+     "f": {
+      "name": "Branch footfall and wait-time insights",
+      "domain": "Retail Banking",
+      "consumers": "Branch network planning team",
+      "owner": "",
+      "sponsor": "",
+      "priority": "",
+      "alt": "",
+      "need": "Understand peak branch traffic and wait times to staff branches better.",
+      "gaps": ""
+     },
+     "q": [
+      {
+       "a": "",
+       "d": ""
+      },
+      {
+       "a": "Partial",
+       "d": "DP-122 has visit counts but no wait time."
+      },
+      {
+       "a": "",
+       "d": ""
+      },
+      {
+       "a": "",
+       "d": ""
+      },
+      {
+       "a": "",
+       "d": ""
+      },
+      {
+       "a": "",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": []
+  },
+  {
+   "id": "REQ-0421",
+   "owner": "Sarah Thompson",
+   "status": "Submitted",
+   "submittedAt": "2026-12-04 10:12",
+   "reviewer": null,
+   "paused": 0,
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-12-04 10:12",
+     "f": {
+      "name": "Small Business Cash Flow Signals",
+      "domain": "Lending",
+      "consumers": "SMB relationship managers",
+      "owner": "Omar Haddad, SMB Lending",
+      "sponsor": "Commercial Banking COO office",
+      "priority": "High",
+      "alt": "",
+      "need": "Early warning signals on deteriorating small business cash flow to prioritise outreach.",
+      "gaps": "Current reports are monthly and miss intra-month swings."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": "Supports quarterly portfolio reviews."
+      },
+      {
+       "a": "No",
+       "d": "No product covers intra-month cash flow."
+      },
+      {
+       "a": "Yes",
+       "d": "Weekly refresh."
+      },
+      {
+       "a": "Yes",
+       "d": "Credit risk early warning."
+      },
+      {
+       "a": "Yes",
+       "d": "COO office confirmed."
+      },
+      {
+       "a": "Yes",
+       "d": "Omar Haddad."
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-12-04 10:12",
+     "by": "Sarah Thompson"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0417",
+   "owner": "James Carter",
+   "status": "In Review",
+   "submittedAt": "2026-11-18 11:05",
+   "reviewer": "Daniel Morris",
+   "paused": 0,
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-18 11:05",
+     "f": {
+      "name": "Real-time card fraud features",
+      "domain": "Payments",
+      "consumers": "Fraud analytics squad",
+      "owner": "James Carter",
+      "sponsor": "Cards Risk VP",
+      "priority": "High",
+      "alt": "DP-118 Card Transactions Curated",
+      "need": "Streaming feature set for card fraud models.",
+      "gaps": "DP-118 is daily batch; fraud needs sub-minute latency."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Partial",
+       "d": "DP-118 has the fields but not the latency."
+      },
+      {
+       "a": "Yes",
+       "d": "Continuous."
+      },
+      {
+       "a": "Yes",
+       "d": "Regulatory fraud loss targets."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-18 11:05",
+     "by": "James Carter"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Daniel Morris",
+     "at": "2026-11-19 09:20",
+     "by": "Daniel Morris"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0416",
+   "owner": "James Carter",
+   "status": "In Review",
+   "submittedAt": "2026-11-27 14:00",
+   "reviewer": "Michael Wong",
+   "paused": 0,
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-27 14:00",
+     "f": {
+      "name": "Merchant category spend trends",
+      "domain": "Payments",
+      "consumers": "Card marketing team",
+      "owner": "Lucy Tran, Card Marketing",
+      "sponsor": "Cards Marketing Director",
+      "priority": "Medium",
+      "alt": "",
+      "need": "Monthly spend trends by merchant category for campaign targeting.",
+      "gaps": "Ad hoc extracts each quarter."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": "Not sure if DP-118 aggregates exist."
+      },
+      {
+       "a": "Yes",
+       "d": "Monthly."
+      },
+      {
+       "a": "Yes",
+       "d": "Campaign planning."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-27 14:00",
+     "by": "James Carter"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Michael Wong",
+     "at": "2026-11-28 10:15",
+     "by": "Michael Wong"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0413",
+   "owner": "Sarah Thompson",
+   "status": "Needs Clarification",
+   "submittedAt": "2026-12-01 09:05",
+   "reviewer": "Michael Wong",
+   "paused": 0,
+   "clarSince": "2026-12-03 13:36",
+   "clarDue": "2026-12-17",
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-12-01 09:05",
+     "f": {
+      "name": "Customer Consent Data Integration",
+      "domain": "Privacy & Customer Data",
+      "consumers": "Privacy operations and customer data teams",
+      "owner": "",
+      "sponsor": "Customer Privacy Office",
+      "priority": "High",
+      "alt": "DP-130 Consent Registry",
+      "need": "Integrate consent indicators into a recurring customer attribute view for servicing teams.",
+      "gaps": "The lawful purpose and accountable owner for using consent indicators need confirmation."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": "Recurring consent context is needed for servicing decisions."
+      },
+      {
+       "a": "Partial",
+       "d": "Customer 360 may contain related attributes, but consent coverage is unconfirmed."
+      },
+      {
+       "a": "Yes",
+       "d": "Daily recurring customer attribute refresh."
+      },
+      {
+       "a": "Yes",
+       "d": "Supports privacy-compliant servicing operations."
+      },
+      {
+       "a": "Yes",
+       "d": "Customer Privacy Office sponsor identified."
+      },
+      {
+       "a": "Unknown",
+       "d": "No accountable owner has been confirmed."
+      }
+     ]
+    }
+   ],
+   "clar": [
+    {
+     "q": 6,
+     "round": 1,
+     "text": "Please confirm the accountable owner and the lawful purpose for using the consent indicators.",
+     "by": "Michael Wong",
+     "at": "2026-12-03 13:36",
+     "answer": null
+    },
+    {
+     "q": 2,
+     "round": 1,
+     "text": "Which Customer 360 attributes did you check, and what consent coverage is missing?",
+     "by": "Michael Wong",
+     "at": "2026-12-03 13:36",
+     "answer": null
+    }
+   ],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-12-01 09:05",
+     "by": "Sarah Thompson"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Michael Wong",
+     "at": "2026-12-02 08:50",
+     "by": "Michael Wong"
+    },
+    {
+     "status": "Needs Clarification",
+     "label": "Needs Clarification",
+     "note": "2 questions, reply by Dec 17",
+     "at": "2026-12-03 13:36",
+     "by": "Michael Wong"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0415",
+   "owner": "Sarah Thompson",
+   "status": "In Review",
+   "submittedAt": "2026-11-25 10:00",
+   "reviewer": "Michael Wong",
+   "paused": 4,
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-25 10:00",
+     "f": {
+      "name": "Mortgage renewal propensity",
+      "domain": "Lending",
+      "consumers": "Mortgage retention team",
+      "owner": "",
+      "sponsor": "Mortgage Retention Director",
+      "priority": "High",
+      "alt": "",
+      "need": "Score mortgages coming up for renewal by likelihood to leave.",
+      "gaps": "Retention lists are built manually from maturity dates only."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": "Renewal campaigns every month."
+      },
+      {
+       "a": "No",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": "Monthly refresh."
+      },
+      {
+       "a": "Yes",
+       "d": "Retention target."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": "Owner not confirmed yet."
+      }
+     ]
+    },
+    {
+     "v": 2,
+     "at": "2026-12-05 14:14",
+     "f": {
+      "name": "Mortgage renewal propensity",
+      "domain": "Lending",
+      "consumers": "Mortgage retention team",
+      "owner": "Lena Park, Mortgage Analytics",
+      "sponsor": "Mortgage Retention Director",
+      "priority": "High",
+      "alt": "",
+      "need": "Score mortgages coming up for renewal by likelihood to leave.",
+      "gaps": "Retention lists are built manually from maturity dates only, with no behavioural signals such as prepayments or rate enquiries."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": "Renewal campaigns every month."
+      },
+      {
+       "a": "No",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": "Monthly refresh."
+      },
+      {
+       "a": "Yes",
+       "d": "Retention target."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": "Lena Park confirmed as accountable owner on Dec 4."
+      }
+     ]
+    }
+   ],
+   "clar": [
+    {
+     "q": 6,
+     "round": 1,
+     "text": "Who will be the accountable owner for this product?",
+     "by": "Michael Wong",
+     "at": "2026-11-28 16:00",
+     "answer": "Lena Park in Mortgage Analytics has agreed to own it. I updated the form.",
+     "answeredAt": "2026-12-05 14:14"
+    },
+    {
+     "q": 0,
+     "round": 1,
+     "text": "What signals beyond maturity date do you expect to use?",
+     "by": "Michael Wong",
+     "at": "2026-11-28 16:00",
+     "answer": "Prepayments, rate enquiries and digital banking visits to the renewal page.",
+     "answeredAt": "2026-12-05 14:14"
+    }
+   ],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-25 10:00",
+     "by": "Sarah Thompson"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Michael Wong",
+     "at": "2026-11-26 09:00",
+     "by": "Michael Wong"
+    },
+    {
+     "status": "Needs Clarification",
+     "label": "Needs Clarification",
+     "note": "2 questions",
+     "at": "2026-11-28 16:00",
+     "by": "Michael Wong"
+    },
+    {
+     "label": "Clarification answered",
+     "note": "2 answers",
+     "at": "2026-12-05 14:14",
+     "by": "Sarah Thompson",
+     "ev": 1
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Resubmitted as V2",
+     "at": "2026-12-05 14:14",
+     "by": "Sarah Thompson"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0414",
+   "owner": "James Carter",
+   "status": "Approved",
+   "submittedAt": "2026-11-12 13:20",
+   "reviewer": "Maya Chen",
+   "paused": 0,
+   "decidedAt": "2026-11-28 15:45",
+   "decision": {
+    "outcome": "Approved",
+    "rationale": "Clear recurring need with a confirmed owner and sponsor. No existing product covers household-level views. Proceed to product onboarding."
+   },
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-12 13:20",
+     "f": {
+      "name": "Enterprise Customer 360 Enhancements",
+      "domain": "Customer",
+      "consumers": "Servicing and marketing analytics",
+      "owner": "Nadia Rossi, Customer Data",
+      "sponsor": "Chief Data Office",
+      "priority": "High",
+      "alt": "DP-101 Customer 360",
+      "need": "Add household linkage and product holdings to the customer view.",
+      "gaps": "Household views are rebuilt by each team."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Partial",
+       "d": "DP-101 lacks household linkage."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-12 13:20",
+     "by": "James Carter"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Maya Chen",
+     "at": "2026-11-13 09:00",
+     "by": "Maya Chen"
+    },
+    {
+     "status": "Approved",
+     "label": "Approved",
+     "at": "2026-11-28 15:45",
+     "by": "Maya Chen"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0410",
+   "owner": "Sarah Thompson",
+   "status": "Reuse-Enhance Existing",
+   "submittedAt": "2026-11-04 10:30",
+   "reviewer": "Daniel Morris",
+   "paused": 0,
+   "decidedAt": "2026-11-20 11:10",
+   "decision": {
+    "outcome": "Reuse-Enhance Existing",
+    "product": "DP-104 Treasury Positions Daily",
+    "rationale": "DP-104 already holds daily liquidity positions. Add the 30-day outlook as an enhancement to DP-104 rather than building a new product."
+   },
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-04 10:30",
+     "f": {
+      "name": "Treasury Liquidity Outlook",
+      "domain": "Treasury",
+      "consumers": "Treasury ALM team",
+      "owner": "Grace Liu, Treasury",
+      "sponsor": "Treasurer",
+      "priority": "Medium",
+      "alt": "DP-104 Treasury Positions Daily",
+      "need": "30-day forward liquidity outlook for ALM committee.",
+      "gaps": "DP-104 has positions but no forward view."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": "DP-104 covers most of it."
+      },
+      {
+       "a": "Yes",
+       "d": "Daily."
+      },
+      {
+       "a": "Yes",
+       "d": "ALM committee."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-04 10:30",
+     "by": "Sarah Thompson"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Daniel Morris",
+     "at": "2026-11-05 09:40",
+     "by": "Daniel Morris"
+    },
+    {
+     "status": "Reuse-Enhance Existing",
+     "label": "Reuse-Enhance Existing",
+     "note": "DP-104",
+     "at": "2026-11-20 11:10",
+     "by": "Daniel Morris"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0412",
+   "owner": "James Carter",
+   "status": "Declined",
+   "submittedAt": "2026-11-11 15:00",
+   "reviewer": "Maya Chen",
+   "paused": 0,
+   "decidedAt": "2026-11-26 10:00",
+   "decision": {
+    "outcome": "Declined",
+    "rationale": "One-time forecasting exercise with no ongoing owner. Re-apply if the need becomes recurring with a named owner."
+   },
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-11 15:00",
+     "f": {
+      "name": "Real-Time Branch Demand Forecast",
+      "domain": "Retail Banking",
+      "consumers": "Branch strategy",
+      "owner": "",
+      "sponsor": "",
+      "priority": "High",
+      "alt": "",
+      "need": "Forecast branch demand for the 2027 network review.",
+      "gaps": "No forecast exists."
+     },
+     "q": [
+      {
+       "a": "Partial",
+       "d": "Tied to the 2027 review."
+      },
+      {
+       "a": "No",
+       "d": ""
+      },
+      {
+       "a": "No",
+       "d": "One-off."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      },
+      {
+       "a": "No",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-11 15:00",
+     "by": "James Carter"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Maya Chen",
+     "at": "2026-11-12 09:00",
+     "by": "Maya Chen"
+    },
+    {
+     "status": "Declined",
+     "label": "Declined",
+     "at": "2026-11-26 10:00",
+     "by": "Maya Chen"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0408",
+   "owner": "Sarah Thompson",
+   "status": "Withdrawn",
+   "submittedAt": "2026-11-24 09:00",
+   "reviewer": null,
+   "paused": 0,
+   "withdrawnAt": "2026-12-01 17:20",
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-11-24 09:00",
+     "f": {
+      "name": "Payments insight dashboard",
+      "domain": "Payments",
+      "consumers": "Payments product team",
+      "owner": "",
+      "sponsor": "",
+      "priority": "Low",
+      "alt": "",
+      "need": "Dashboard of payment volumes by channel.",
+      "gaps": "Exists partly in BI."
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Partial",
+       "d": "BI dashboard exists."
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-11-24 09:00",
+     "by": "Sarah Thompson"
+    },
+    {
+     "status": "Withdrawn",
+     "label": "Withdrawn",
+     "note": "Closes automatically on 2026-12-15 unless resubmitted",
+     "at": "2026-12-01 17:20",
+     "by": "Sarah Thompson"
+    }
+   ]
+  },
+  {
+   "id": "REQ-0402",
+   "owner": "James Carter",
+   "status": "Closed - No Response",
+   "submittedAt": "2026-10-27 10:00",
+   "reviewer": "Daniel Morris",
+   "paused": 14,
+   "versions": [
+    {
+     "v": 1,
+     "at": "2026-10-27 10:00",
+     "f": {
+      "name": "Wealth client churn signals",
+      "domain": "Wealth",
+      "consumers": "Wealth advisors",
+      "owner": "",
+      "sponsor": "",
+      "priority": "Medium",
+      "alt": "",
+      "need": "Flag wealth clients likely to move assets.",
+      "gaps": ""
+     },
+     "q": [
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Yes",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      },
+      {
+       "a": "Unknown",
+       "d": ""
+      }
+     ]
+    }
+   ],
+   "clar": [
+    {
+     "q": 5,
+     "round": 1,
+     "text": "Can you name the business sponsor?",
+     "by": "Daniel Morris",
+     "at": "2026-11-13 09:00",
+     "answer": null
+    }
+   ],
+   "tl": [
+    {
+     "status": "Submitted",
+     "label": "Submitted (V1)",
+     "at": "2026-10-27 10:00",
+     "by": "James Carter"
+    },
+    {
+     "status": "In Review",
+     "label": "In Review",
+     "note": "Assigned to Daniel Morris",
+     "at": "2026-10-28 09:00",
+     "by": "Daniel Morris"
+    },
+    {
+     "status": "Needs Clarification",
+     "label": "Needs Clarification",
+     "note": "1 question, reply by Nov 27",
+     "at": "2026-11-13 09:00",
+     "by": "Daniel Morris"
+    },
+    {
+     "label": "Reminder sent",
+     "note": "Closes in 3 days",
+     "at": "2026-11-24 08:00",
+     "by": "System",
+     "ev": 1
+    },
+    {
+     "status": "Closed - No Response",
+     "label": "Closed - No Response",
+     "note": "No reply within 14 days",
+     "at": "2026-11-27 23:59",
+     "by": "System"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- PRODUCT REGISTRY SAMPLE DATA (new feature): edit the JSON below and reload the page. -->
+<script type="application/json" id="registry-data">
+{
+ "_readme": "Product Registry sample data (new feature). Edit and reload. Product statuses: Draft, Submitted, In Review, Needs Clarification, Accepted, Rejected. A revision without 'art'/'ports' is frozen from the product's current artifacts and ports when the page loads. Dates use 'YYYY-MM-DD HH:MM'.",
+ "currentUser": {
+  "myProducts": "Nadia Rossi",
+  "registryReview": "Ken Adams"
+ },
+ "users": {
+  "Nadia Rossi": {"team": "Customer Data", "ini": "NR"},
+  "Tom Becker": {"team": "Customer Data Engineering", "ini": "TB"},
+  "Lucy Tran": {"team": "Card Marketing", "ini": "LT"},
+  "Lena Park": {"team": "Mortgage Analytics", "ini": "LP"},
+  "Grace Liu": {"team": "Treasury", "ini": "GL"},
+  "Ken Adams": {"team": "Registry Review", "ini": "KA"},
+  "Rita Gomez": {"team": "Registry Review", "ini": "RG"}
+ },
+ "eligibleOwners": ["Nadia Rossi", "Lucy Tran", "Lena Park", "Grace Liu", "Omar Haddad", "Sarah Thompson"],
+ "delegatePool": ["Tom Becker", "Sarah Thompson", "James Carter", "Lucy Tran", "Ken Adams"],
+ "standards": {"ODPS": "ODPS 1.0.0", "ODCS": "ODCS 3.0.2"},
+ "nextProductId": 102,
+ "handoffs": [
+  {"req": "REQ-0414", "state": "Created", "product": "PRD-0101", "owner": "Nadia Rossi", "at": "2026-11-28 15:46"}
+ ],
+ "products": [
+  {
+   "id": "PRD-0101", "name": "Enterprise Customer 360 Enhancements", "domain": "Customer", "owner": "Nadia Rossi",
+   "status": "Draft", "reviewer": null, "discovery": "Not eligible", "created": "2026-11-28 15:46", "fresh": true,
+   "source": {"req": "REQ-0414", "approvedBy": "Maya Chen", "approvedAt": "2026-11-28 15:45", "rationale": "Clear recurring need with a confirmed owner and sponsor. No existing product covers household-level views. Proceed to product onboarding."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "customer-360-enhancements.odps.yaml", "std": "ODPS 1.0.0", "ver": "0.1.0", "sha": "9f2c41e07ab35d6c8e1f2a94b70d33c5e6a8f1b2c4d5e6f708192a3b4c5d6e7f", "scan": "Passed", "at": "2026-12-02 10:15", "by": "Nadia Rossi", "warn": "Version 0.1.0 is pre-release. Use 1.0.0 or higher before acceptance."}
+   ],
+   "ports": [
+    {"name": "household_profile", "type": "Snowflake table", "contract": null},
+    {"name": "holdings_snapshot", "type": "Snowflake table", "contract": null}
+   ],
+   "delegates": [
+    {"name": "Tom Becker", "perms": ["edit"], "start": "2026-12-01", "expiry": "2027-03-31"}
+   ],
+   "revisions": [],
+   "activity": [
+    {"label": "Product created from REQ-0414", "note": "Owner Nadia Rossi confirmed by Maya Chen", "at": "2026-11-28 15:46", "by": "Registry"},
+    {"label": "Delegate added", "note": "Tom Becker (edit) until 2027-03-31", "at": "2026-12-01 09:30", "by": "Nadia Rossi"},
+    {"label": "ODPS uploaded", "note": "customer-360-enhancements.odps.yaml v0.1.0", "at": "2026-12-02 10:15", "by": "Nadia Rossi"}
+   ]
+  },
+  {
+   "id": "PRD-0098", "name": "Customer Contact Preferences", "domain": "Customer", "owner": "Lucy Tran",
+   "status": "Needs Clarification", "reviewer": "Ken Adams", "discovery": "Not eligible", "created": "2026-10-30 11:02",
+   "source": {"req": "REQ-0398", "approvedBy": "Daniel Morris", "approvedAt": "2026-10-30 11:00", "rationale": "Contact preferences are needed by three servicing teams."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "customer-contact-preferences.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.0.0", "sha": "1b7e9a03c4d2f56e8a90b1c2d3e4f5061728394a5b6c7d8e9f00112233445566", "scan": "Passed", "at": "2026-11-12 14:00", "by": "Lucy Tran"},
+    {"kind": "ODCS", "file": "preferences-daily.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.0.0", "sha": "77a1c3e5092b4d6f8e1a3c5e7092b4d6f8e1a3c5e7092b4d6f8e1a3c5e7092b4d", "scan": "Passed", "at": "2026-11-14 09:20", "by": "Nadia Rossi"}
+   ],
+   "ports": [
+    {"name": "preferences_daily", "type": "Snowflake table", "contract": "preferences-daily.odcs.yaml"}
+   ],
+   "delegates": [
+    {"name": "Nadia Rossi", "perms": ["edit", "submit"], "start": "2026-11-01", "expiry": "2027-01-31"}
+   ],
+   "revisions": [
+    {"r": 1, "at": "2026-11-20 16:05", "by": "Nadia Rossi", "status": "Needs Clarification", "reviewer": "Ken Adams", "pkg": "c0ffee11aa22bb33cc44dd55ee66ff7700112233445566778899aabbccddeeff",
+     "findings": [
+      {"area": "ODPS descriptor", "outcome": "Pass", "rationale": "Purpose, owner and domain are complete.", "by": "Ken Adams", "at": "2026-11-24 10:00"},
+      {"area": "ODCS contract", "outcome": "Clarify", "rationale": "Retention for opted-out customers is not stated. Add the retention period to the contract terms.", "by": "Ken Adams", "at": "2026-11-24 10:05"}
+     ]}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0398", "note": "Owner Lucy Tran confirmed by Daniel Morris", "at": "2026-10-30 11:02", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-11-20 16:05", "by": "Nadia Rossi"},
+    {"label": "Review started", "note": "Ken Adams", "at": "2026-11-21 09:00", "by": "Ken Adams"},
+    {"label": "Clarification requested on R1", "note": "1 finding", "at": "2026-11-24 10:06", "by": "Ken Adams"}
+   ]
+  },
+  {
+   "id": "PRD-0096", "name": "Consent Events Stream", "domain": "Privacy & Customer Data", "owner": "Nadia Rossi",
+   "status": "Submitted", "reviewer": null, "discovery": "Not eligible", "created": "2026-10-20 10:00",
+   "source": {"req": "REQ-0395", "approvedBy": "Michael Wong", "approvedAt": "2026-10-20 09:58", "rationale": "Regulatory need to share consent changes in near real time."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "consent-events-stream.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.0.0", "sha": "4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d", "scan": "Passed", "at": "2026-11-28 12:00", "by": "Nadia Rossi"},
+    {"kind": "ODCS", "file": "consent-events.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.0.0", "sha": "a9b8c7d6e5f40312a9b8c7d6e5f40312a9b8c7d6e5f40312a9b8c7d6e5f40312", "scan": "Passed", "at": "2026-11-29 15:40", "by": "Tom Becker"}
+   ],
+   "ports": [
+    {"name": "consent_events", "type": "Kafka topic", "contract": "consent-events.odcs.yaml"}
+   ],
+   "delegates": [
+    {"name": "Tom Becker", "perms": ["edit", "submit"], "start": "2026-11-01", "expiry": "2027-04-30"}
+   ],
+   "revisions": [
+    {"r": 1, "at": "2026-12-04 11:30", "by": "Nadia Rossi", "status": "Submitted", "reviewer": null, "pkg": "5d41402abc4b2a76b9719d911017c5925d41402abc4b2a76b9719d911017c592", "findings": []}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0395", "note": "Owner Nadia Rossi confirmed by Michael Wong", "at": "2026-10-20 10:00", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-12-04 11:30", "by": "Nadia Rossi"}
+   ]
+  },
+  {
+   "id": "PRD-0092", "name": "Customer Segments Monthly", "domain": "Customer", "owner": "Nadia Rossi",
+   "status": "Accepted", "reviewer": "Rita Gomez", "discovery": "Eligible (non-consumption)", "created": "2026-09-15 09:00",
+   "source": {"req": "REQ-0380", "approvedBy": "Maya Chen", "approvedAt": "2026-09-15 08:55", "rationale": "Shared segmentation replaces five team copies."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "customer-segments-monthly.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.1.0", "sha": "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9", "scan": "Passed", "at": "2026-11-10 10:00", "by": "Nadia Rossi"},
+    {"kind": "ODCS", "file": "segments-monthly.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.1.0", "sha": "f9e8d7c6b5a49382716f5e4d3c2b1a09f9e8d7c6b5a49382716f5e4d3c2b1a09", "scan": "Passed", "at": "2026-11-10 10:05", "by": "Nadia Rossi"}
+   ],
+   "ports": [
+    {"name": "segments_monthly", "type": "Snowflake table", "contract": "segments-monthly.odcs.yaml"}
+   ],
+   "delegates": [],
+   "revisions": [
+    {"r": 1, "at": "2026-10-28 14:00", "by": "Nadia Rossi", "status": "Needs Clarification", "reviewer": "Rita Gomez", "pkg": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "findings": [
+      {"area": "ODCS contract", "outcome": "Clarify", "rationale": "Refresh day of month is missing from the SLA.", "by": "Rita Gomez", "at": "2026-11-02 11:00"}
+     ]},
+    {"r": 2, "at": "2026-11-10 10:10", "by": "Nadia Rossi", "status": "Accepted", "reviewer": "Rita Gomez", "pkg": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+     "findings": [
+      {"area": "ODCS contract", "outcome": "Pass", "rationale": "SLA now states refresh by the 3rd business day.", "by": "Rita Gomez", "at": "2026-11-18 09:30"},
+      {"area": "Port bindings", "outcome": "Pass", "rationale": "Single output port bound to the contract.", "by": "Rita Gomez", "at": "2026-11-18 09:31"}
+     ]}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0380", "at": "2026-09-15 09:00", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-10-28 14:00", "by": "Nadia Rossi"},
+    {"label": "Clarification requested on R1", "at": "2026-11-02 11:01", "by": "Rita Gomez"},
+    {"label": "Submitted package R2", "at": "2026-11-10 10:10", "by": "Nadia Rossi"},
+    {"label": "Package R2 accepted", "note": "Discovery: Eligible (non-consumption)", "at": "2026-11-18 09:35", "by": "Rita Gomez"}
+   ]
+  },
+  {
+   "id": "PRD-0097", "name": "Mortgage Pipeline Daily", "domain": "Lending", "owner": "Lena Park",
+   "status": "Submitted", "reviewer": null, "discovery": "Not eligible", "created": "2026-10-25 13:00",
+   "source": {"req": "REQ-0397", "approvedBy": "Daniel Morris", "approvedAt": "2026-10-25 12:58", "rationale": "Daily pipeline view needed for capacity planning."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "mortgage-pipeline-daily.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.0.0", "sha": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4", "scan": "Passed", "at": "2026-11-30 10:00", "by": "Lena Park"},
+    {"kind": "ODCS", "file": "pipeline-daily.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.0.0", "sha": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278", "scan": "Passed", "at": "2026-11-30 10:20", "by": "Ken Adams"}
+   ],
+   "ports": [
+    {"name": "pipeline_daily", "type": "Snowflake table", "contract": "pipeline-daily.odcs.yaml"}
+   ],
+   "delegates": [
+    {"name": "Ken Adams", "perms": ["edit"], "start": "2026-11-15", "expiry": "2027-02-28"}
+   ],
+   "revisions": [
+    {"r": 1, "at": "2026-12-03 15:00", "by": "Lena Park", "status": "Submitted", "reviewer": null, "pkg": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c", "findings": []}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0397", "at": "2026-10-25 13:00", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-12-03 15:00", "by": "Lena Park"}
+   ]
+  },
+  {
+   "id": "PRD-0094", "name": "Treasury Cash Positions Intraday", "domain": "Treasury", "owner": "Grace Liu",
+   "status": "In Review", "reviewer": "Ken Adams", "discovery": "Not eligible", "created": "2026-10-10 09:00",
+   "source": {"req": "REQ-0390", "approvedBy": "Maya Chen", "approvedAt": "2026-10-10 08:58", "rationale": "Intraday liquidity monitoring is a regulatory obligation."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "treasury-cash-positions-intraday.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.0.0", "sha": "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730", "scan": "Passed", "at": "2026-11-25 09:00", "by": "Grace Liu"},
+    {"kind": "ODCS", "file": "cash-positions.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.0.0", "sha": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", "scan": "Passed", "at": "2026-11-25 09:10", "by": "Grace Liu", "warn": "No data quality rules defined."}
+   ],
+   "ports": [
+    {"name": "cash_positions", "type": "Snowflake table", "contract": "cash-positions.odcs.yaml"},
+    {"name": "cash_positions_api", "type": "REST API", "contract": "cash-positions.odcs.yaml"}
+   ],
+   "delegates": [],
+   "revisions": [
+    {"r": 1, "at": "2026-12-01 10:00", "by": "Grace Liu", "status": "In Review", "reviewer": "Ken Adams", "pkg": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+     "findings": [
+      {"area": "ODPS descriptor", "outcome": "Pass", "rationale": "Descriptor complete; owner and domain match the approved candidate.", "by": "Ken Adams", "at": "2026-12-02 14:00"}
+     ]}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0390", "at": "2026-10-10 09:00", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-12-01 10:00", "by": "Grace Liu"},
+    {"label": "Review started", "note": "Ken Adams", "at": "2026-12-02 13:30", "by": "Ken Adams"}
+   ]
+  },
+  {
+   "id": "PRD-0090", "name": "Card Rewards Ledger", "domain": "Payments", "owner": "Lucy Tran",
+   "status": "Rejected", "reviewer": "Rita Gomez", "discovery": "Not eligible", "created": "2026-09-01 10:00",
+   "source": {"req": "REQ-0371", "approvedBy": "Michael Wong", "approvedAt": "2026-09-01 09:55", "rationale": "Rewards accruals needed by finance and marketing."},
+   "artifacts": [
+    {"kind": "ODPS", "file": "card-rewards-ledger.odps.yaml", "std": "ODPS 1.0.0", "ver": "1.0.0", "sha": "18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4", "scan": "Passed", "at": "2026-10-30 10:00", "by": "Lucy Tran"},
+    {"kind": "ODCS", "file": "rewards-ledger.odcs.yaml", "std": "ODCS 3.0.2", "ver": "1.0.0", "sha": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6", "scan": "Passed", "at": "2026-10-30 10:10", "by": "Lucy Tran"}
+   ],
+   "ports": [
+    {"name": "rewards_ledger", "type": "Snowflake table", "contract": "rewards-ledger.odcs.yaml"}
+   ],
+   "delegates": [],
+   "revisions": [
+    {"r": 1, "at": "2026-11-02 09:00", "by": "Lucy Tran", "status": "Rejected", "reviewer": "Rita Gomez", "pkg": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+     "findings": [
+      {"area": "ODCS contract", "outcome": "Gap", "rationale": "Contract exposes full card numbers. Card numbers must be tokenized before registration.", "by": "Rita Gomez", "at": "2026-11-10 15:00"}
+     ]}
+   ],
+   "activity": [
+    {"label": "Product created from REQ-0371", "at": "2026-09-01 10:00", "by": "Registry"},
+    {"label": "Submitted package R1", "at": "2026-11-02 09:00", "by": "Lucy Tran"},
+    {"label": "Package R1 rejected", "note": "1 gap", "at": "2026-11-10 15:05", "by": "Rita Gomez"}
+   ]
+  }
+ ]
+}
+</script>
+<script>
+{
+const DATA=JSON.parse(document.getElementById('sample-data').textContent);
+const TODAY=DATA.today;
+const USERS=DATA.users;
+const ME={req:DATA.currentUser.requesterPortal,gov:DATA.currentUser.governancePortal};
+const STATUSES=['Draft','Submitted','In Review','Needs Clarification','Approved','Reuse-Enhance Existing','Declined','Withdrawn','Closed - No Response'];
+const FINAL=['Approved','Closed - No Response'];
+const OUTCOMES=['Approved','Reuse-Enhance Existing','Declined'];
+const RESUB=['Submitted','In Review','Needs Clarification','Reuse-Enhance Existing','Declined','Withdrawn'];
+const CHIP={'Draft':['#eef0f3','#3d4450'],'Submitted':['#e6effa','#24528f'],'In Review':['#fdf3d6','#7a5200'],'Needs Clarification':['#fde8d6','#9a3b0c'],'Approved':['#e2f3e7','#1c6b3a'],'Reuse-Enhance Existing':['#fcefd9','#80520a'],'Declined':['#fbe3e6','#9b1c2e'],'Withdrawn':['#eeeaf2','#4f4466'],'Closed - No Response':['#e8e8e8','#3f3f3f']};
+const QS=DATA.qualificationQuestions;
+const ANS=DATA.answerOptions;
+const DOMAINS=DATA.domains;
+const PRODUCTS=DATA.existingProducts;
+const CFG=DATA.config;
+const FIELDS=[['name','Proposed product name',1],['domain','Business domain',1],['consumers','Intended consumers',1],['owner','Proposed accountable owner',0],['sponsor','Proposed business sponsor',0],['priority','Priority',1],['alt','Existing alternative',0],['need','Business need and desired outcomes',1],['gaps','Existing alternatives and known gaps',1]];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[d,t='00:00']=s.split(' ');const[y,m,dd]=d.split('-').map(Number);const[h,mi]=t.split(':').map(Number);return new Date(y,m-1,dd,h,mi)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>s.split(' ')[0];
+const ft=s=>{const d=pd(s);return fd(s)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a.split(' ')[0]))/864e5);
+const bizDays=(a,b)=>{let d=pd(a.split(' ')[0]),e=pd(b),n=0;while(d<e){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n};
+const nowStamp=()=>{const d=new Date();return TODAY+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+
+/* ================= PRODUCT REGISTRY (new feature) =================
+   Everything below is new. It reads the second JSON block (id="registry-data"). */
+const REG=JSON.parse(document.getElementById('registry-data').textContent);
+Object.assign(USERS,REG.users);
+ME.own=REG.currentUser.myProducts;ME.rev=REG.currentUser.registryReview;
+const PAGE_ROLE={list:'req',form:'req',detail:'req',gov:'gov',gdetail:'gov',prd:'own',pws:'own',rrq:'rev',rrd:'rev'};
+Object.assign(CHIP,{'Accepted':['#e2f3e7','#1c6b3a'],'Rejected':['#fbe3e6','#9b1c2e'],'Pass':['#e2f3e7','#1c6b3a'],'Gap':['#fbe3e6','#9b1c2e'],'Clarify':['#fde8d6','#9a3b0c'],'Created':['#e2f3e7','#1c6b3a'],'Pending':['#e6effa','#24528f'],'Blocked':['#fbe3e6','#9b1c2e'],'Failed':['#fbe3e6','#9b1c2e'],'Passed':['#e2f3e7','#1c6b3a'],'Bound':['#e2f3e7','#1c6b3a'],'Not bound':['#fbe3e6','#9b1c2e'],'Active':['#e2f3e7','#1c6b3a'],'Scheduled':['#e6effa','#24528f'],'Expired':['#e8e8e8','#3f3f3f'],'Revoked':['#e8e8e8','#3f3f3f']});
+const clone=o=>JSON.parse(JSON.stringify(o));
+function seedReg(x){
+ const y=clone(REG);
+ y.products.forEach(p=>p.revisions.forEach(v=>{v.art=v.art||clone(p.artifacts);v.ports=v.ports||clone(p.ports);v.findings=v.findings||[]}));
+ (y.handoffs||[]).forEach(h=>{const r=x.requests.find(q=>q.id===h.req);if(r)r.handoff=h});
+ return{P:y.products,pseq:y.nextProductId};
+}
+const getP=id=>D.P.find(p=>p.id===id);
+const curRev=p=>p.revisions[p.revisions.length-1];
+const odcs=a=>a.filter(x=>x.kind==='ODCS');
+const dState=d=>d.revoked?'Revoked':d.start>TODAY?'Scheduled':d.expiry<TODAY?'Expired':'Active';
+const roleOf=(p,u)=>p.owner===u?'Owner':p.delegates.some(d=>d.name===u&&dState(d)==='Active')?'Delegate':null;
+const hasPerm=(p,u,k)=>p.owner===u||p.delegates.some(d=>d.name===u&&dState(d)==='Active'&&d.perms.includes(k));
+const OPEN_P=['Draft','Needs Clarification','Rejected'];
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const later=t=>'<span class="later">'+(t||'later')+'</span>';
+function checks(art,ports,delegates){
+ const e=[],w=[];
+ if(!art.some(a=>a.kind==='ODPS'))e.push('Add the ODPS product descriptor (YAML).');
+ if(!odcs(art).length)e.push('Add at least one ODCS data contract (YAML).');
+ art.filter(a=>a.scan!=='Passed').forEach(a=>e.push(a.file+': security scan failed. Replace the file.'));
+ ports.filter(x=>!x.contract).forEach(x=>e.push('Port "'+x.name+'" has no contract bound.'));
+ art.filter(a=>a.warn).forEach(a=>w.push(a.file+': '+a.warn));
+ if(delegates&&!delegates.some(d=>dState(d)==='Active'))w.push('No active delegate. Add one so work can continue when the owner is away.');
+ return{e,w};
+}
+const chk=p=>checks(p.artifacts,p.ports,p.delegates);
+const canSubmitNow=p=>OPEN_P.includes(p.status)&&!chk(p).e.length;
+function nextAct(p){
+ if(p.status==='Accepted')return 'None. Discoverable (non-consumption)';
+ if(p.status==='Submitted'||p.status==='In Review')return 'Wait for registry review of R'+curRev(p).r;
+ if(p.status==='Needs Clarification')return 'Answer the reviewer and submit R'+(p.revisions.length+1);
+ if(!p.artifacts.some(a=>a.kind==='ODPS'))return 'Add ODPS';
+ if(!odcs(p.artifacts).length)return 'Add ODCS';
+ if(p.ports.some(x=>!x.contract))return 'Bind contracts to ports';
+ if(chk(p).e.length)return 'Resolve validation errors';
+ return p.status==='Rejected'?'Fix and submit R'+(p.revisions.length+1):'Submit package R'+(p.revisions.length+1);
+}
+function act(p,label,note){p.activity.push({label,note:note||'',at:nowStamp(),by:me()})}
+function pmodal(title,body,ok,fn,wide){
+ const L=document.getElementById('layer');
+ L.innerHTML='<div class="modal"><div class="card'+(wide?' wide':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><div style="margin-top:10px">'+body+'</div><div class="actions">'+(ok?'<button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mOk">'+esc(ok)+'</button>':'<button class="btn pri" id="mNo">Close</button>')+'</div></div></div>';
+ document.getElementById('mNo').onclick=()=>L.innerHTML='';
+ if(ok)document.getElementById('mOk').onclick=()=>{if(fn()!==false)L.innerHTML=''};
+}
+
+/* ---------- CAR handoff (Governance Portal: Approved) ---------- */
+function handoff(r,owner){
+ const t=nowStamp(),f=cur(r).f;
+ if(!REG.eligibleOwners.includes(owner)){r.handoff={req:r.id,state:'Blocked',owner,reason:owner+' is not an eligible accountable owner (no Product Owner entitlement). Choose an eligible owner and retry the handoff.'};return null}
+ const id='PRD-'+String(D.pseq++).padStart(4,'0');
+ D.P.push({id,name:f.name,domain:f.domain,owner,status:'Draft',reviewer:null,discovery:'Not eligible',created:t,fresh:true,
+  source:{req:r.id,approvedBy:me(),approvedAt:r.decidedAt||t,rationale:r.decision?r.decision.rationale:''},
+  artifacts:[],ports:[],delegates:[],revisions:[],activity:[{label:'Product created from '+r.id,note:'Owner '+owner+' confirmed by '+me(),at:t,by:'Registry'}]});
+ r.handoff={req:r.id,state:'Created',product:id,owner,at:t};return id;
+}
+function ownerPicker(r,d){
+ const prop=(cur(r).f.owner||'').split(',')[0].trim();
+ if(!d.ow)d.ow=prop||r.owner;
+ const opts=[...new Set([prop,r.owner,...REG.eligibleOwners].filter(Boolean))];
+ const ok=REG.eligibleOwners.includes(d.ow);
+ return '<label class="f" style="margin-bottom:12px"><span>Accountable owner for the new product <span class="req">*</span></span><select id="decOwner">'+opts.map(o=>'<option value="'+esc(o)+'"'+(o===d.ow?' selected':'')+'>'+esc(o)+(REG.eligibleOwners.includes(o)?'':' (not eligible)')+'</option>').join('')+'</select>'+
+ (ok?'<span class="note" style="font-weight:400">Eligible. Approving creates product PRD-'+String(D.pseq).padStart(4,'0')+' as a Draft owned by '+esc(d.ow)+'.</span>':'<span class="errmsg">Not eligible. The product handoff will be Blocked until an eligible owner is confirmed.</span>')+'</label>';
+}
+function handoffCard(r,gov){
+ if(r.status!=='Approved'||!r.handoff)return '';
+ const h=r.handoff,p=h.product&&getP(h.product);let body='';
+ if(h.state==='Created')body='<p style="margin:10px 0 0">Product <b>'+esc(h.product)+'</b>'+(p?' '+esc(p.name):'')+' was created with <b>'+esc(h.owner)+'</b> as accountable owner. Registry status: '+(p?chip(p.status):'Draft')+'</p><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-popen="'+esc(h.product)+'">Open in Product Registry</button></div>';
+ else{
+  body='<div class="banner '+(h.state==='Pending'?'info':'bad')+'" style="margin:10px 0 0"><b>'+esc(h.state)+':</b> '+esc(h.reason)+'</div>';
+  if(gov&&r.reviewer===me()&&h.state!=='Pending')body+='<label class="f">Eligible accountable owner<select id="hoOwner">'+REG.eligibleOwners.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn pri" data-act="retryHO">Retry handoff</button></div>';
+  else if(!gov)body+='<p class="note">The governance reviewer is fixing this. No action is needed from you.</p>';
+ }
+ return '<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Product registry handoff</h2>'+chip(h.state)+'</div>'+body+'</div>';
+}
+
+/* ---------- My Products (owner / delegate) ---------- */
+function needsCard(){
+ return '<div class="card"><div class="eyebrow">New feature</div><h2 style="font-size:18px;margin-top:4px">What this feature needs</h2><ol class="guide plain">'+
+ ['Approved request + eligible owner creates the product (PRD-####, Draft)','Owner or delegates add ODPS and ODCS YAML','Bind contracts to ports and clear validation errors','Submit freezes package R1. The draft stays editable','An independent reviewer accepts, rejects or asks for clarification','Accepted = discoverable, not consumable'].map((s,i)=>'<li><span>'+(i+1)+'</span>'+s+'</li>').join('')+'</ol>'+
+ '<h3 style="margin-top:16px">Handoff states</h3><ul class="vlist note"><li><b>Created:</b> owner has a Draft.</li><li><b>Pending:</b> registry still creating it; retries on its own.</li><li><b>Blocked:</b> owner not eligible; reviewer picks an eligible owner and retries.</li><li><b>Failed:</b> technical error; Retry handoff.</li><li>Reuse-Enhance and Declined create no product.</li></ul>'+
+ '<h3 style="margin-top:12px">'+later()+'</h3><p class="note" style="margin:4px 0 0">Compare revisions (PRF-24), CI submission, environments and release, certification, publication, consumer access.</p></div>';
+}
+function prdView(){
+ const u=me(),rows=D.P.filter(p=>roleOf(p,u)).sort((a,b)=>b.created>a.created?1:-1);
+ const fresh=rows.filter(p=>p.fresh&&p.owner===u);
+ return '<div class="head"><div><h1>My Products</h1><p>Products you own or manage as a delegate. A product is created automatically when its candidate request is Approved.</p></div></div>'+
+ fresh.map(p=>'<div class="banner ok" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><b>Candidate handoff: product created.</b> '+esc(p.source.req)+' was Approved, so <b>'+esc(p.id)+' '+esc(p.name)+'</b> was created with you as accountable owner.</span><span style="display:flex;gap:12px;align-items:center"><button class="btn pri" data-popen="'+p.id+'">Open workspace</button><button class="link" data-act="dismiss" data-pid="'+p.id+'">Dismiss</button></span></div>').join('')+
+ '<div class="grid2"><div><div class="tcard"><div class="scroll"><table id="prdTable"><thead><tr><th>Product</th><th>Product ID</th><th>My role</th><th>Registry status</th><th>Next action</th></tr></thead><tbody>'+
+ (rows.length?rows.map(p=>'<tr data-pid="'+p.id+'"><td><button class="rt" data-popen="'+p.id+'">'+esc(p.name)+'</button><div class="sub">'+esc(p.domain)+' · from '+esc(p.source.req)+'</div></td><td class="mono">'+p.id+'</td><td>'+roleOf(p,u)+'</td><td>'+chip(p.status)+(p.revisions.length?'<div class="sub">Package R'+curRev(p).r+'</div>':'')+'</td><td><button class="link" data-popen="'+p.id+'">'+esc(nextAct(p))+'</button></td></tr>').join(''):'<tr><td colspan="5"><div class="empty">No products yet. They appear here when a request you own is Approved.</div></td></tr>')+
+ '</tbody></table></div></div></div><div class="side">'+needsCard()+'<div class="certnote"><b>Registry acceptance is not certification</b>Accepted products can be found but not consumed. Certification and consumer access are separate processes.</div></div></div>';
+}
+function pwsView(){
+ const p=getP(S.id);if(!p)return '<div class="empty">Product not found.</div>';
+ const u=me(),role=roleOf(p,u),ed=hasPerm(p,u,'edit'),cs=hasPerm(p,u,'submit'),c=chk(p),n=p.revisions.length+1,v=curRev(p);
+ let top=cs&&OPEN_P.includes(p.status)?'<button class="btn pri" data-act="submitP"'+(canSubmitNow(p)?'':' disabled')+'>Submit package R'+n+'</button>':'';
+ let ban='';
+ if(!role)ban+='<div class="banner info">Read-only: you are not the owner or a delegate of this product.</div>';
+ else if(!ed)ban+='<div class="banner info">Your delegate permissions do not include editing.</div>';
+ if(p.status==='Submitted'||p.status==='In Review')ban+='<div class="banner info"><b>Package R'+v.r+' is frozen and '+(p.status==='Submitted'?'waiting for a registry reviewer':'in review with '+esc(p.reviewer))+'.</b> You can keep editing the draft; changes go into the next revision if one is needed.</div>';
+ if(p.status==='Needs Clarification')ban+='<div class="banner warn"><b>'+esc(p.reviewer)+' needs changes to R'+v.r+':</b><ul class="vlist">'+v.findings.filter(f=>f.outcome!=='Pass').map(f=>'<li><b>'+esc(f.area)+':</b> '+esc(f.rationale)+'</li>').join('')+'</ul>Update the draft, then submit R'+n+'. R'+v.r+' stays exactly as it was submitted.</div>';
+ if(p.status==='Rejected')ban+='<div class="banner bad"><b>R'+v.r+' was rejected by '+esc(p.reviewer)+':</b><ul class="vlist">'+v.findings.filter(f=>f.outcome==='Gap').map(f=>'<li><b>'+esc(f.area)+':</b> '+esc(f.rationale)+'</li>').join('')+'</ul>Fix the gaps in the draft and submit R'+n+' for a new review.</div>';
+ if(p.status==='Accepted')ban+='<div class="banner ok"><b>Package R'+v.r+' accepted.</b> Discovery: Eligible (non-consumption). People can find this product, but nobody can consume it until certification and access approval, which are separate processes.</div>';
+ if(cs&&OPEN_P.includes(p.status)&&c.e.length)ban+='<div class="banner info">'+c.e.length+' validation error'+(c.e.length>1?'s':'')+' must be fixed before you can submit. <button class="link" data-tab="val">See validation</button></div>';
+ const tabs=[['ov','Overview'],['art','Artifacts & bindings'],['val','Validation'+(c.e.length?' ('+c.e.length+')':'')],['sub','Submissions'],['team','Team'],['act','Activity']];
+ const body={ov:wsOverview,art:wsArtifacts,val:wsValidation,sub:wsSubmissions,team:wsTeam,act:wsActivity}[S.tab]||wsOverview;
+ return '<div class="head"><div><button class="link" data-nav="prd">← My Products</button><h1 style="margin-top:8px">'+esc(p.name)+'</h1><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+chip(p.status)+'<span class="pr">'+p.id+'</span>'+(role?'<span class="pr">'+role+'</span>':'')+(p.revisions.length?'<span class="note">Latest package R'+v.r+' · draft editable</span>':'<span class="note">Draft, not submitted yet</span>')+'</div></div><div class="actions" style="margin:0">'+top+'</div></div>'+ban+
+ '<div class="tabs" role="tablist">'+tabs.map(t=>'<button role="tab" data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'" aria-selected="'+(S.tab===t[0])+'">'+esc(t[1])+'</button>').join('')+'</div>'+body(p,ed,u);
+}
+function wsOverview(p){
+ const c=chk(p),hasO=p.artifacts.some(a=>a.kind==='ODPS'),hasC=odcs(p.artifacts).length>0,bound=p.ports.length>0&&p.ports.every(x=>x.contract),sent=p.revisions.length>0&&!['Needs Clarification','Rejected'].includes(p.status);
+ const steps=[['Add ODPS and ODCS',hasO&&hasC,'art'],['Bind contracts to ports',bound,'art'],['Resolve validation errors',hasO&&!c.e.length,'val'],['Submit package',sent,'sub']];
+ const src=get(p.source.req);
+ const kv=rows=>'<div class="kv" style="grid-template-columns:1fr;gap:10px;margin:10px 0 0">'+rows.map(x=>'<div><small>'+x[0]+'</small>'+x[1]+'</div>').join('')+'</div>';
+ return '<div class="grid2"><div>'+
+ '<div class="card" style="margin-bottom:16px"><h2>Approved candidate</h2><div class="kv"><div><small>Source request</small>'+(src?'<button class="rt" data-reqopen="'+p.source.req+'">'+p.source.req+'</button>':esc(p.source.req))+'</div><div><small>Approved by</small>'+esc(p.source.approvedBy)+'</div><div><small>Approved on</small>'+fd(p.source.approvedAt)+'</div><div><small>Product created</small>'+fd(p.created)+'</div></div>'+(p.source.rationale?'<p class="note" style="margin:0">Decision rationale: '+esc(p.source.rationale)+'</p>':'')+'</div>'+
+ '<div class="card"><h2>Next actions</h2><ol class="guide steps">'+steps.map((s,i)=>'<li class="'+(s[1]?'done':'')+'"><span>'+(s[1]?'✓':i+1)+'</span><button class="link" data-tab="'+s[2]+'">'+s[0]+'</button>'+(s[1]?'<small class="sub">Done</small>':'')+'</li>').join('')+'</ol></div></div>'+
+ '<div class="side"><div class="card"><h2>Journey status</h2>'+kv([['Registry review',chip(p.status)],['Discovery',esc(p.discovery)],['Certification',later()+' <span class="note">separate process</span>'],['Consumer access',later()+' <span class="note">separate process</span>']])+'</div>'+
+ '<div class="card"><h2>Product</h2>'+kv([['Product ID','<span class="mono">'+p.id+'</span>'],['Domain',esc(p.domain)],['Accountable owner',esc(p.owner)]])+'</div></div></div>';
+}
+function artTable(p,art,ed,snap){
+ return '<table><thead><tr><th>File</th><th>Standard</th><th>Version</th><th>SHA-256</th><th>Scan</th><th>Action</th></tr></thead><tbody>'+
+ (art.length?art.map((a,i)=>'<tr><td><b>'+esc(a.file)+'</b><div class="sub">'+a.kind+' · '+esc(a.by)+' · '+ft(a.at)+'</div></td><td>'+esc(a.std)+'</td><td>'+esc(a.ver)+'</td><td class="mono" title="'+a.sha+'">'+a.sha.slice(0,12)+'…</td><td>'+chip(a.scan)+'</td><td><div style="display:flex;gap:6px"><button class="btn" data-act="viewArt" data-i="'+i+'"'+(snap?' data-snap="1"':'')+'>View</button>'+(ed?'<button class="btn" data-act="replace" data-i="'+i+'">Replace</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="6"><div class="empty">No artifacts yet.</div></td></tr>')+'</tbody></table>';
+}
+function bindTable(art,ports,ed){
+ const cs=odcs(art);
+ return '<table><thead><tr><th>Port</th><th>Type</th><th>Data contract</th><th>Binding</th></tr></thead><tbody>'+
+ (ports.length?ports.map((x,i)=>'<tr><td><b>'+esc(x.name)+'</b></td><td>Output port · '+esc(x.type)+'</td><td>'+(ed?'<select id="bind_'+i+'" aria-label="Contract for '+esc(x.name)+'"><option value="">Not bound</option>'+cs.map(a=>'<option'+(a.file===x.contract?' selected':'')+'>'+esc(a.file)+'</option>').join('')+'</select>':esc(x.contract||'Not bound'))+'</td><td>'+chip(x.contract?'Bound':'Not bound')+'</td></tr>').join(''):'<tr><td colspan="4"><div class="empty">No ports yet. Ports come from the ODPS descriptor.</div></td></tr>')+'</tbody></table>';
+}
+function wsArtifacts(p,ed){
+ const hasO=p.artifacts.some(a=>a.kind==='ODPS');
+ return '<div class="tcard" style="margin-bottom:16px"><div class="fhead" style="padding:16px 16px 6px;margin:0"><h2>Artifacts</h2><div style="display:flex;gap:8px;flex-wrap:wrap">'+(ed&&!hasO?'<button class="btn pri" data-act="up" data-kind="ODPS">Upload ODPS YAML</button>':'')+(ed&&hasO?'<button class="btn'+(odcs(p.artifacts).length?'':' pri')+'" data-act="up" data-kind="ODCS">Upload ODCS YAML</button>':'')+'</div></div><div class="scroll">'+artTable(p,p.artifacts,ed)+'</div></div>'+
+ '<div class="tcard"><div style="padding:16px 16px 6px"><h2>Port to contract bindings</h2><p class="note" style="margin:4px 0 0">Ports come from the ODPS descriptor. Every output port needs an ODCS contract.</p></div><div class="scroll">'+bindTable(p.artifacts,p.ports,ed)+'</div></div>';
+}
+function valLists(c){
+ return '<h3>Errors: block submit ('+c.e.length+')</h3>'+(c.e.length?'<ul class="vlist vbad">'+c.e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="note">No errors.</p>')+
+ '<h3 style="margin-top:14px">Warnings: do not block ('+c.w.length+')</h3>'+(c.w.length?'<ul class="vlist vwarn">'+c.w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="note">No warnings.</p>');
+}
+function wsValidation(p){
+ return '<div class="card"><div class="fhead"><h2>Validation</h2><button class="btn" data-act="runVal">Run validation</button></div><p class="note" style="margin:0 0 12px">Runs on every change'+(p.valAt?' · last manual run '+ft(p.valAt):'')+'.</p>'+valLists(chk(p))+'</div>';
+}
+function revSummary(p,v){
+ const c=checks(v.art,v.ports);
+ return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2>Package R'+v.r+'</h2>'+chip(v.status)+'</div><div class="kv"><div><small>Submitted</small>'+ft(v.at)+' · '+esc(v.by)+'</div><div><small>Reviewer</small>'+esc(v.reviewer||'Not started')+'</div><div><small>Package checksum</small><span class="mono" title="'+v.pkg+'">'+v.pkg.slice(0,12)+'…</span></div><div><small>Frozen content</small>'+pl(v.art.length,'file')+' · '+v.ports.filter(x=>x.contract).length+'/'+v.ports.length+' ports bound · '+pl(c.w.length,'warning')+'</div></div>'+
+ '<ul class="vlist note" style="margin:0">'+v.art.map(a=>'<li>'+esc(a.file)+' v'+esc(a.ver)+' <span class="mono">'+a.sha.slice(0,12)+'…</span></li>').join('')+'</ul>'+
+ (v.findings.length?'<h3 style="margin-top:12px">Findings</h3>'+v.findings.map(findHtml).join(''):'')+'</div>';
+}
+function findHtml(f){return '<div class="thread"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+chip(f.outcome)+'<b>'+esc(f.area)+'</b></div><div style="margin-top:6px">'+esc(f.rationale)+'</div><div class="meta">'+esc(f.by)+' · '+ft(f.at)+'</div></div>'}
+function wsSubmissions(p){
+ return (p.revisions.length?p.revisions.slice().reverse().map(v=>revSummary(p,v)).join(''):'<div class="card empty" style="margin-bottom:12px">No submissions yet. Submitting freezes an immutable package R1 that reviewers see. Earlier packages are never changed.</div>')+
+ '<div class="card"><h2>Coming later</h2><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" disabled>Compare revisions</button>'+later('later · PRF-24')+'<button class="btn" disabled>Submit from CI pipeline</button>'+later()+'</div></div>';
+}
+function wsTeam(p,ed,u){
+ const own=p.owner===u,U=USERS[p.owner]||{};
+ const pool=REG.delegatePool.filter(n=>n!==p.owner&&!p.delegates.some(d=>d.name===n&&['Active','Scheduled'].includes(dState(d))));
+ return '<div class="grid2"><div><div class="card" style="margin-bottom:16px"><h2>Accountable owner</h2><div style="display:flex;gap:12px;align-items:center;margin-top:10px"><div class="av" style="border-color:#d9c6d4;color:var(--brand)">'+esc(U.ini||'?')+'</div><div><b>'+esc(p.owner)+'</b><div class="sub">'+esc(U.team||'')+'</div></div></div>'+
+ (p.handover?'<p class="note" style="margin:10px 0 0">Handover to '+esc(p.handover)+' is waiting for their acceptance. Ownership changes only when they accept.</p>':own?'<button class="link" data-act="handover" style="margin-top:10px">Hand over ownership (authorized handover)</button>':'')+'</div>'+
+ '<div class="tcard" style="margin-bottom:16px"><div style="padding:16px 16px 6px"><h2>Delegates</h2></div><div class="scroll"><table><thead><tr><th>Delegate</th><th>Permissions</th><th>Effective</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+ (p.delegates.length?p.delegates.map((d,i)=>'<tr><td><b>'+esc(d.name)+'</b><div class="sub">'+esc((USERS[d.name]||{}).team||'')+'</div></td><td>'+d.perms.map(x=>x==='edit'?'Edit':'Submit').join(', ')+'</td><td>'+d.start+'</td><td>'+d.expiry+'</td><td>'+chip(dState(d))+'</td><td>'+(own&&['Active','Scheduled'].includes(dState(d))?'<button class="btn warn" data-act="revoke" data-i="'+i+'">Revoke</button>':'')+'</td></tr>').join(''):'<tr><td colspan="6"><div class="empty">No delegates.</div></td></tr>')+'</tbody></table></div></div>'+
+ (own?'<div class="card"><h2>Add a delegate</h2><div class="filters" style="margin-top:10px"><label class="f">Person<select id="dName">'+pool.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select></label><label class="f">Effective from<input type="date" id="dStart" value="'+TODAY+'"></label><label class="f">Expires on<input type="date" id="dExp" value="'+addDays(TODAY,90)+'"></label></div><div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap"><label><input type="checkbox" id="dEdit" checked> Edit draft</label><label><input type="checkbox" id="dSub"> Submit packages</label></div><div class="actions"><button class="btn pri" data-act="addDel">Add delegate</button></div></div>':'')+
+ '</div><div class="side"><div class="certnote"><b>Control boundary</b>Delegates can edit the draft and, if allowed, submit packages. They get no review, certification or access-approval rights. Nobody can review a product they own or help manage.</div></div></div>';
+}
+function wsActivity(p){
+ return '<div class="card"><h2>Activity</h2><ul class="tl" style="margin-top:12px">'+p.activity.slice().reverse().map(e=>'<li><b>'+esc(e.label)+'</b><small>'+ft(e.at)+' · '+esc(e.by)+(e.note?' · '+esc(e.note):'')+'</small></li>').join('')+'</ul></div>';
+}
+function yaml(p,a,ports){
+ const ver=a.std.split(' ')[1]||'';
+ if(a.kind==='ODPS')return 'apiVersion: v'+ver+'\nkind: DataProduct\nid: '+p.id+'\nname: '+p.name+'\nversion: '+a.ver+'\ndomain: '+p.domain+'\nstatus: draft\nowner: '+p.owner+'\noutputPorts:\n'+(ports.length?ports.map(x=>'  - name: '+x.name+'\n    type: '+x.type).join('\n'):'  []');
+ const b=ports.filter(x=>x.contract===a.file).map(x=>x.name);
+ return 'apiVersion: v'+ver+'\nkind: DataContract\nid: '+a.file.replace(/\.odcs\.ya?ml$/,'')+'\nversion: '+a.ver+'\nstatus: active\ndataProduct: '+p.id+'\nschema:\n  - name: '+(b[0]||'dataset')+'\n    properties:\n      - name: customer_id\n        logicalType: string\n        required: true\nslaProperties:\n  - property: latency\n    value: 1\n    unit: d';
+}
+function uploadModal(p,kind,idx){
+ const a=idx==null?null:p.artifacts[idx];
+ const slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const free=p.ports.find(x=>!x.contract);
+ const file=a?a.file:kind==='ODPS'?slug+'.odps.yaml':(free?free.name.replace(/_/g,'-'):'contract-'+(odcs(p.artifacts).length+1))+'.odcs.yaml';
+ const ver=a?a.ver.replace(/^(\d+)\.(\d+).*/,(m,x,y)=>x+'.'+(+y+1)+'.0'):'1.0.0';
+ pmodal((a?'Replace ':'Upload ')+kind+' YAML','<p class="note" style="margin-top:0">Prototype: no real file is read. The upload, SHA-256 checksum and security scan are simulated.</p><label class="f">File name<input type="text" id="mFile" value="'+esc(file)+'"></label><span class="errmsg" id="mErr"></span><label class="f" style="margin-top:10px">Version<input type="text" id="mVer" value="'+esc(ver)+'"></label>'+
+ (kind==='ODPS'&&!a?'<label class="f" style="margin-top:10px">Output ports in this descriptor (comma separated)<input type="text" id="mPorts" value="main_output"></label>':'')+
+ '<label class="f" style="margin-top:10px">Simulated security scan (prototype only)<select id="mScan"><option>Passed</option><option>Failed</option></select></label>',a?'Replace file':'Upload',()=>{
+  const f=document.getElementById('mFile').value.trim(),v=document.getElementById('mVer').value.trim()||'1.0.0',scan=document.getElementById('mScan').value;
+  if(!/\.ya?ml$/i.test(f)){document.getElementById('mErr').textContent='Use a .yaml or .yml file.';return false}
+  if(!a&&p.artifacts.some(x=>x.file===f)){document.getElementById('mErr').textContent='A file with this name already exists. Use Replace.';return false}
+  const t=nowStamp(),n={kind,file:f,std:REG.standards[kind],ver:v,sha:rnd(),scan,at:t,by:me()};
+  if(a){p.ports.forEach(x=>{if(x.contract===a.file)x.contract=f});p.artifacts[idx]=n;act(p,kind+' replaced',f+' v'+v+(scan==='Passed'?'':' · scan failed'))}
+  else{p.artifacts.push(n);if(kind==='ODPS')p.ports=(document.getElementById('mPorts').value||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>({name:s,type:'Snowflake table',contract:null}));act(p,kind+' uploaded',f+' v'+v+(scan==='Passed'?'':' · scan failed'))}
+  render();toast(f+(scan==='Passed'?' uploaded. Scan passed.':' uploaded, but the security scan failed.'));
+ });
+}
+
+/* ---------- Registry Review (independent reviewer) ---------- */
+function rrqView(){
+ const u=me(),all=D.P.filter(p=>p.status!=='Draft');let rows=all;
+ if(S.rfl)rows=rows.filter(p=>p.status===S.rfl);
+ const ord=['Submitted','In Review','Needs Clarification','Accepted','Rejected'];
+ rows=rows.slice().sort((a,b)=>ord.indexOf(a.status)-ord.indexOf(b.status)||(curRev(a).at>curRev(b).at?1:-1));
+ const c=s=>all.filter(p=>p.status===s).length;
+ return '<div class="head"><div><h1>Registry Review</h1><p>Review frozen product packages. You can\'t review a product you own or help manage as a delegate.</p></div></div>'+
+ '<div class="stats">'+[['Submitted','Waiting for a reviewer'],['In Review','Being reviewed'],['Needs Clarification','Waiting on the owner']].map(x=>'<button class="stat" data-rst="'+x[0]+'"><b>'+c(x[0])+'</b><span>'+x[1]+'</span></button>').join('')+'</div>'+
+ (S.rfl?'<p class="note">Showing '+esc(S.rfl)+' only. <button class="link" data-rst="">Show all</button></p>':'')+
+ '<div class="tcard"><div style="padding:16px 16px 6px"><h2>Submitted packages</h2></div><div class="scroll"><table id="rrqTable"><thead><tr><th>Product</th><th>Owner</th><th>Package</th><th>Submitted</th><th>Reviewer</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+ (rows.length?rows.map(p=>{const v=curRev(p);return '<tr data-pid="'+p.id+'"><td><button class="rt" data-ropen="'+p.id+'">'+esc(p.name)+'</button><div class="sub">'+p.id+' · '+esc(p.domain)+'</div></td><td>'+esc(p.owner)+'</td><td>R'+v.r+'</td><td style="white-space:nowrap">'+fd(v.at)+'</td><td>'+esc(p.reviewer||'Unassigned')+'</td><td>'+chip(p.status)+'</td><td><button class="btn" data-ropen="'+p.id+'">Review</button></td></tr>'}).join(''):'<tr><td colspan="7"><div class="empty">No packages match.</div></td></tr>')+
+ '</tbody></table></div></div>';
+}
+function rrdView(){
+ const p=getP(S.id);if(!p||!p.revisions.length)return '<div class="empty">Package not found.</div>';
+ const u=me(),v=curRev(p),conflict=p.owner===u?'owner':p.delegates.some(d=>d.name===u&&dState(d)!=='Revoked')?'delegate':null;
+ const mine=p.reviewer===u,canAct=!conflict&&mine&&p.status==='In Review';
+ const gaps=v.findings.filter(f=>f.outcome==='Gap').length,cl=v.findings.filter(f=>f.outcome==='Clarify').length;
+ let top='';
+ if(!conflict&&p.status==='Submitted')top='<button class="btn pri" data-act="startRev">Start review</button>';
+ if(canAct)top='<button class="btn" data-act="clarP"'+(cl?'':' disabled')+'>Request clarification</button><button class="btn warn" data-act="rejP"'+(gaps?'':' disabled')+'>Reject</button><button class="btn pri" data-act="accP"'+(gaps||cl||!v.findings.length?' disabled':'')+'>Accept package</button>';
+ let ban='';
+ if(conflict)ban+='<div class="banner bad"><b>You can\'t review this product.</b> You are its '+conflict+', so another registry reviewer must take it.</div>';
+ else if(p.status==='Submitted')ban+='<div class="banner info">Unassigned. Start the review to take it; the status moves to In Review.</div>';
+ if(p.reviewer&&!mine&&p.status==='In Review')ban+='<div class="banner info">Assigned to '+esc(p.reviewer)+'. You can view it, but only they can act on it.</div>';
+ if(canAct)ban+='<div class="banner info">Record findings in the <button class="link" data-rtab="find">Findings</button> tab. <b>Accept</b> needs at least one finding and no Gap or Clarify. <b>Request clarification</b> sends the Clarify findings to the owner. <b>Reject</b> needs at least one Gap.</div>';
+ if(p.status==='Needs Clarification')ban+='<div class="banner warn">Waiting for the owner to submit R'+(v.r+1)+'. R'+v.r+' stays unchanged.</div>';
+ if(p.status==='Accepted')ban+='<div class="banner ok">Accepted. Discovery: Eligible (non-consumption).</div>';
+ if(p.status==='Rejected')ban+='<div class="banner bad">Rejected. The owner can fix the draft and submit a new revision.</div>';
+ const c=checks(v.art,v.ports);
+ const older=p.revisions.slice(0,-1);
+ const tabs=[['art','Artifacts'],['bind','Bindings'],['val','Validation'],['find','Findings ('+v.findings.length+')'],['prov','Candidate provenance']];
+ let body='';
+ if(S.rtab==='art')body='<div class="tcard"><div class="scroll">'+artTable(p,v.art,false,true)+'</div></div>';
+ else if(S.rtab==='bind')body='<div class="tcard"><div class="scroll">'+bindTable(v.art,v.ports,false)+'</div></div>';
+ else if(S.rtab==='val')body='<div class="card"><p class="note" style="margin-top:0">Validation result frozen with R'+v.r+'.</p>'+valLists(c)+'</div>';
+ else if(S.rtab==='find')body='<div class="card">'+(v.findings.length?v.findings.map(findHtml).join(''):'<p class="note">No findings yet.</p>')+
+  (canAct?'<div class="sec"><h3>Add a finding</h3><div class="filters" style="margin-top:8px"><label class="f">Area<select id="fArea">'+['ODPS descriptor','ODCS contract','Port bindings','Validation','Candidate provenance'].map(o=>'<option>'+o+'</option>').join('')+'</select></label></div><div class="opts" role="radiogroup" aria-label="Outcome">'+[['Pass','Meets the standard'],['Gap','Must be fixed; supports Reject'],['Clarify','Owner must explain or change']].map(o=>'<label class="opt"><input type="radio" name="fout" value="'+o[0]+'"><span>'+o[0]+'<small>'+o[1]+'</small></span></label>').join('')+'</div><label class="f"><span>Rationale <span class="req">*</span></span><textarea id="fWhy" placeholder="Why this outcome? The owner sees it."></textarea></label><div class="actions"><button class="btn pri" data-act="addFind">Add finding</button></div></div>':'')+
+  (older.length?'<div class="sec"><h3>Earlier revisions (unchanged)</h3>'+older.slice().reverse().map(o=>'<p class="note" style="margin:6px 0">R'+o.r+' · '+esc(o.status)+' · '+ft(o.at)+'</p>'+o.findings.map(findHtml).join('')).join('')+'</div>':'')+'</div>';
+ else{const r=get(p.source.req);body='<div class="card"><div class="kv"><div><small>Candidate request</small>'+(r?'<button class="rt" data-greqopen="'+p.source.req+'">'+p.source.req+'</button>':esc(p.source.req))+'</div><div><small>Candidate decision</small>'+chip('Approved')+'</div><div><small>Approved by</small>'+esc(p.source.approvedBy)+'</div><div><small>Approved on</small>'+fd(p.source.approvedAt)+'</div><div><small>Accountable owner</small>'+esc(p.owner)+'</div><div><small>Product created</small>'+fd(p.created)+'</div></div>'+(p.source.rationale?'<p style="margin:0"><b>Decision rationale:</b> '+esc(p.source.rationale)+'</p>':'')+'</div>'}
+ return '<div class="head"><div><button class="link" data-nav="rrq">← Registry review queue</button><h1 style="margin-top:8px">'+esc(p.name)+'</h1><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+chip(p.status)+'<span class="pr">'+p.id+'</span><span class="pr">Package R'+v.r+' · frozen</span><span class="note">Owner '+esc(p.owner)+'</span></div></div><div class="actions" style="margin:0">'+top+'</div></div>'+ban+
+ '<div class="card" style="margin-bottom:16px"><h2>Frozen package snapshot</h2><div class="kv" style="margin-bottom:0"><div><small>Package</small>R'+v.r+(older.length?' <span class="note">(R'+older.map(o=>o.r).join(', R')+' kept)</span>':'')+'</div><div><small>Frozen at</small>'+ft(v.at)+' · '+esc(v.by)+'</div><div><small>Package checksum</small><span class="mono" title="'+v.pkg+'">'+v.pkg.slice(0,16)+'…</span></div><div><small>Contents</small>'+pl(v.art.length,'file')+' · '+v.ports.filter(x=>x.contract).length+'/'+v.ports.length+' ports bound</div><div><small>Validation</small>'+pl(c.e.length,'error')+' · '+pl(c.w.length,'warning')+'</div><div><small>Reviewer</small>'+esc(p.reviewer||'Unassigned')+'</div></div></div>'+
+ '<div class="tabs" role="tablist">'+tabs.map(t=>'<button role="tab" data-rtab="'+t[0]+'" class="'+(S.rtab===t[0]?'on':'')+'" aria-selected="'+(S.rtab===t[0])+'">'+esc(t[1])+'</button>').join('')+'</div>'+body;
+}
+
+/* ---------- Registry clicks ---------- */
+function regAct(a,ds){
+ const p=S.id&&getP(S.id),u=me(),t=nowStamp();
+ if(a==='dismiss'){getP(ds.pid).fresh=false;render();return true}
+ if(a==='retryHO'){const r=get(S.id),o=document.getElementById('hoOwner').value,id=handoff(r,o);r.tl.push({label:'Product handoff retried',note:id?'Product '+id+' created':'Still blocked',at:t,by:u,ev:1});render();toast(id?'Product '+id+' created for '+o+'.':'Handoff still blocked.');return true}
+ if(!p)return false;
+ if(a==='up'){uploadModal(p,ds.kind,null);return true}
+ if(a==='replace'){uploadModal(p,p.artifacts[+ds.i].kind,+ds.i);return true}
+ if(a==='viewArt'){const v=ds.snap?curRev(p):null,x=(v?v.art:p.artifacts)[+ds.i];pmodal(x.file,'<div class="kv" style="margin-top:0"><div><small>Standard</small>'+esc(x.std)+'</div><div><small>Version</small>'+esc(x.ver)+'</div><div><small>Scan</small>'+chip(x.scan)+'</div></div><div class="note">SHA-256 <span class="mono">'+x.sha+'</span></div><pre class="yaml">'+esc(yaml(p,x,v?v.ports:p.ports))+'</pre>',null,null,true);return true}
+ if(a==='runVal'){p.valAt=t;const c=chk(p);render();toast('Validation: '+c.e.length+' error'+(c.e.length===1?'':'s')+', '+c.w.length+' warning'+(c.w.length===1?'':'s')+'.');return true}
+ if(a==='submitP'){if(!canSubmitNow(p))return true;const n=p.revisions.length+1;
+  pmodal('Submit package R'+n+'?','<p style="margin:0">This freezes the current '+p.artifacts.length+' files, '+p.ports.length+' port bindings and validation result as immutable package R'+n+'. Reviewers see exactly this package. The draft stays editable.</p>','Submit R'+n,()=>{
+   const back=p.status==='Needs Clarification'&&p.reviewer;const st=back?'In Review':'Submitted';if(!back)p.reviewer=null;
+   p.revisions.push({r:n,at:t,by:u,status:st,reviewer:p.reviewer,pkg:rnd(),art:clone(p.artifacts),ports:clone(p.ports),findings:[]});
+   p.status=st;p.fresh=false;act(p,'Submitted package R'+n,back?'Back to '+p.reviewer:'');render();toast('Package R'+n+' frozen and submitted. Status: '+st+'.')});return true}
+ if(a==='handover'){const opts=REG.eligibleOwners.filter(o=>o!==p.owner);
+  pmodal('Hand over ownership','<p style="margin-top:0">The new owner must be eligible and must accept. Until then you stay the accountable owner.</p><label class="f">New accountable owner<select id="mOwner">'+opts.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label>','Send handover request',()=>{const o=document.getElementById('mOwner').value;p.handover=o;act(p,'Ownership handover requested','To '+o+', waiting for acceptance');render();toast('Handover request sent to '+o+'.')});return true}
+ if(a==='addDel'){const n=document.getElementById('dName').value,s=document.getElementById('dStart').value,e=document.getElementById('dExp').value,perms=[document.getElementById('dEdit').checked&&'edit',document.getElementById('dSub').checked&&'submit'].filter(Boolean);
+  if(!n){toast('Choose a person.');return true}if(!perms.length){toast('Give at least one permission.');return true}if(!s||!e||e<=s){toast('Expiry must be after the effective date.');return true}
+  if(n===p.reviewer){toast(n+' is reviewing this product and cannot be a delegate.');return true}
+  p.delegates.push({name:n,perms,start:s,expiry:e});act(p,'Delegate added',n+' ('+perms.join(', ')+') until '+e);render();toast(n+' added as delegate.');return true}
+ if(a==='revoke'){const d=p.delegates[+ds.i];pmodal('Revoke '+d.name+'?','<p style="margin:0">'+esc(d.name)+' loses access to this product straight away.</p>','Revoke',()=>{d.revoked=true;act(p,'Delegate revoked',d.name);render();toast(d.name+' revoked.')});return true}
+ const v=curRev(p);
+ if(a==='startRev'){p.status='In Review';p.reviewer=u;v.status='In Review';v.reviewer=u;act(p,'Review started',u);S.rtab='find';render();toast(p.id+' R'+v.r+' is now In Review with you.');return true}
+ if(a==='addFind'){const o=(document.querySelector('[name=fout]:checked')||{}).value,w=document.getElementById('fWhy').value.trim();
+  if(!o||!w){toast('Choose an outcome and write a rationale.');if(!w)document.getElementById('fWhy').classList.add('err');return true}
+  v.findings.push({area:document.getElementById('fArea').value,outcome:o,rationale:w,by:u,at:t});render();toast('Finding added: '+o+'.');return true}
+ if(a==='clarP'){const n=v.findings.filter(f=>f.outcome==='Clarify').length;pmodal('Request clarification?','<p style="margin:0">'+n+' Clarify finding'+(n>1?'s go':' goes')+' to '+esc(p.owner)+'. They update the draft and submit R'+(v.r+1)+'. R'+v.r+' stays unchanged.</p>','Send to owner',()=>{p.status=v.status='Needs Clarification';act(p,'Clarification requested on R'+v.r,n+' finding'+(n>1?'s':''));render();toast(p.id+' is now Needs Clarification.')});return true}
+ if(a==='rejP'){pmodal('Reject package R'+v.r+'?','<p style="margin:0">The Gap findings are sent to the owner as the reason. The owner can fix the draft and submit a new revision.</p>','Reject package',()=>{p.status=v.status='Rejected';act(p,'Package R'+v.r+' rejected',v.findings.filter(f=>f.outcome==='Gap').length+' gap(s)');render();toast(p.id+' rejected.')});return true}
+ if(a==='accP'){pmodal('Accept package R'+v.r+'?','<p style="margin:0">The product becomes Accepted and Discovery becomes <b>Eligible (non-consumption)</b>. Certification and consumer access stay separate.</p>','Accept package',()=>{p.status=v.status='Accepted';p.discovery='Eligible (non-consumption)';act(p,'Package R'+v.r+' accepted','Discovery: Eligible (non-consumption)');render();toast(p.id+' accepted. Discovery: Eligible (non-consumption).')});return true}
+ return false;
+}
+function regChange(t){
+ const id=t.id;
+ if(id.startsWith('bind_')){const p=getP(S.id),x=p.ports[+id.slice(5)];x.contract=t.value||null;act(p,t.value?'Contract bound':'Contract unbound',x.name+(t.value?' to '+t.value:''));render();toast(t.value?x.name+' bound to '+t.value+'.':x.name+' is not bound.');return true}
+ if(id==='decOwner'){readDec();const y=window.scrollY;render();window.scrollTo(0,y);return true}
+ return false;
+}
+
+function seed(){const x=JSON.parse(JSON.stringify(DATA));return{R:x.requests,N:[],seq:x.nextIds,...seedReg(x)}}
+let D=seed();
+const S={role:'req',page:'list',id:null,vv:null,tab:'ov',rtab:'art',rfl:'',fl:{own:'all',status:'',pri:'',dom:''},gfl:{status:'',pri:''},pg:{list:1,gov:1},drop:false,form:null,errs:{}};
+const me=()=>ME[S.role];
+const isGov=u=>!!(USERS[u]&&USERS[u].gov);
+const get=id=>D.R.find(r=>r.id===id);
+const cur=r=>r.versions[r.versions.length-1];
+const chip=s=>{const c=CHIP[s]||['#eee','#333'];return '<span class="chip" style="background:'+c[0]+';color:'+c[1]+'">'+esc(s)+'</span>'};
+const ansTag=a=>'<span class="ans '+(a||'none')+'">'+esc(a||'Not answered')+'</span>';
+const pending=r=>r.clar.filter(c=>!c.answer);
+const qLabel=n=>n?'Question '+n+': '+QS[n-1]:'General question';
+function notify(to,id,text){D.N.unshift({to,id,text,at:nowStamp(),read:false})}
+function notifyGov(id,text){['Michael Wong','Daniel Morris','Maya Chen'].forEach(u=>{if(u!==get(id)?.owner)notify(u,id,text)})}
+function toast(t){const L=document.getElementById('layer');L.querySelectorAll('.toast').forEach(x=>x.remove());L.insertAdjacentHTML('beforeend','<div class="toast" role="status">'+esc(t)+'</div>');const el=L.lastElementChild;setTimeout(()=>el.remove(),3200)}
+function go(page,id){S.role=PAGE_ROLE[page]||'req';S.page=page;S.id=id||null;S.vv=null;S.drop=false;S.errs={};render();window.scrollTo(0,0)}
+
+const STATUS_GROUPS=[['Open',['Draft','Submitted','In Review','Needs Clarification']],['Decided',['Approved','Reuse-Enhance Existing','Declined']],['Closed',['Withdrawn','Closed - No Response']]];
+function statusSel(id,v,draft){return '<select id="'+id+'"><option value="">All statuses</option>'+STATUS_GROUPS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].filter(o=>draft||o!=='Draft').map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</optgroup>').join('')+'</select>'}
+const PAGE_SIZE=CFG.pageSize||10;
+function pageRows(rows,k){const n=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));S.pg[k]=Math.min(Math.max(1,S.pg[k]||1),n);return rows.slice((S.pg[k]-1)*PAGE_SIZE,S.pg[k]*PAGE_SIZE)}
+function pager(total,k){const n=Math.max(1,Math.ceil(total/PAGE_SIZE)),p=S.pg[k],a=total?(p-1)*PAGE_SIZE+1:0,b=Math.min(p*PAGE_SIZE,total);
+ let nums='';for(let i=1;i<=n;i++)nums+='<button class="pg'+(i===p?' on':'')+'" data-pg="'+k+':'+i+'" aria-label="Page '+i+'"'+(i===p?' aria-current="page"':'')+'>'+i+'</button>';
+ return '<div class="pager"><span class="note">Showing '+a+'–'+b+' of '+total+'</span><div class="pgs"><button class="pg" data-pg="'+k+':'+(p-1)+'"'+(p<=1?' disabled':'')+'>Previous</button>'+nums+'<button class="pg" data-pg="'+k+':'+(p+1)+'"'+(p>=n?' disabled':'')+'>Next</button></div></div>'}
+function age(r){
+ if(r.status==='Draft')return '<span class="age p">Not submitted</span>';
+ const end=r.decidedAt||r.withdrawnAt||(r.status==='Closed - No Response'?'2026-11-27':null);
+ let paused=r.paused||0;
+ if(r.status==='Needs Clarification')paused+=bizDays(r.clarSince,TODAY);
+ const n=Math.max(0,bizDays(r.submittedAt,(end||TODAY).split(' ')[0])-paused);
+ const dd=n+' '+(n===1?'day':'days');
+ if(end||FINAL.includes(r.status))return '<span class="age p">'+dd+'<small class="agesub">completed</small></span>';
+ if(r.status==='Needs Clarification')return '<span class="age p" title="Clock paused while waiting on the requester">'+dd+'<small class="agesub">paused</small></span>';
+ const cls=n>CFG.red?'r':n>CFG.amber?'a':'g';
+ return '<span class="age '+cls+'">'+dd+'</span>';
+}
+
+function renderNav(){
+ const g=S.role==='gov';
+ const queue=D.R.filter(r=>r.status==='Submitted').length;
+ const items=[['list','Candidate Requests',''],['gov','Governance Portal',queue],['prd','My Products',''],['rrq','Registry Review','']];
+ const active=S.page==='form'||S.page==='detail'?'list':S.page==='gdetail'?'gov':S.page==='pws'?'prd':S.page==='rrd'?'rrq':S.page;
+ document.getElementById('nav').innerHTML=items.map(i=>(i[0]==='prd'?'<div class="navlabel">Product Registry</div>':'')+'<button type="button" data-nav="'+i[0]+'" class="'+(active===i[0]?'on':'')+'"><span>'+i[1]+'</span>'+'</button>').join('');
+ const u=me();document.getElementById('who').innerHTML='<div class="av">'+USERS[u].ini+'</div><div><b>'+esc(u)+'</b><small>'+esc(USERS[u].team)+'</small></div>';
+  const crumbs={list:['Candidate request','Candidate requests'],form:['Candidate request',S.id?'Edit '+S.id:'New candidate'],detail:['Candidate request',S.id],gov:['Governance Portal','Candidate Assessment Portal'],gdetail:['Governance Portal','Request Detail'],prd:['Product Registry','My products'],pws:['Product Registry',S.id],rrq:['Registry Review','Review queue'],rrd:['Registry Review',S.id]}[S.page];
+ document.getElementById('crumb').innerHTML='<b>'+esc(crumbs[0])+'</b> / '+esc(crumbs[1]);
+}
+
+function listView(){
+ const u=me(),f=S.fl;
+ let rows=D.R.filter(r=>r.status!=='Draft'||r.owner===u);
+ if(f.own==='mine')rows=rows.filter(r=>r.owner===u);
+ if(f.status)rows=rows.filter(r=>r.status===f.status);
+ if(f.pri)rows=rows.filter(r=>cur(r).f.priority===f.pri);
+ rows.sort((a,b)=>(b.status==='Draft')-(a.status==='Draft')||(cur(b).at>cur(a).at?1:-1));
+ const total=rows.length;rows=pageRows(rows,'list');
+ const mine=D.R.filter(r=>r.owner===u);
+ const cnt=s=>mine.filter(r=>s.includes(r.status)).length;
+ const sel=(id,opts,v,all)=>'<select id="'+id+'"><option value="">'+all+'</option>'+opts.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+ return '<div class="head"><div><h1>Candidate requests</h1><p>Find, review and follow request progress. Only the request owner can edit or resubmit.</p></div><button class="btn pri" data-act="new">New candidate request</button></div>'+
+ '<div class="grid2"><div><div class="card" style="margin-bottom:16px"><div class="fhead"><h2>Filters</h2><button class="link" data-act="resetF">Reset</button></div><div class="filters">'+
+ '<label class="f">Request ownership<select id="fOwn"><option value="all"'+(f.own==='all'?' selected':'')+'>All requests</option><option value="mine"'+(f.own==='mine'?' selected':'')+'>My requests</option></select></label>'+
+ '<label class="f">Status'+statusSel('fStatus',f.status,true)+'</label>'+
+ '<label class="f">Priority'+sel('fPri',['High','Medium','Low'],f.pri,'All priorities')+'</label>'+
+  '</div></div>'+
+ '<div class="tcard"><div class="scroll"><table><thead><tr><th>Request / business need</th><th>Requester / reviewer</th><th>Priority</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+ (rows.length?rows.map(r=>{const c=cur(r);const own=r.owner===u;
+  const subline=r.status==='Draft'?'Saved '+fd(r.savedAt)+' · expires '+fd(addDays(r.savedAt.split(' ')[0],CFG.draftDays)):esc(r.id)+' · '+esc(c.f.domain||'No domain');
+  const act=own&&r.status==='Draft'?'Continue':own&&r.status==='Needs Clarification'?'Respond':'View';
+  return '<tr><td><button class="rt" data-open="'+r.id+'">'+esc(c.f.name||'Untitled draft')+'</button><div class="sub">'+(r.status==='Draft'?esc(r.id)+' · ':'')+subline+'</div></td><td>'+esc(r.owner)+'<div class="sub">'+(r.status==='Draft'?'Only you can see this':esc(r.reviewer||'Unassigned'))+'</div></td><td>'+(c.f.priority?'<span class="pr">'+esc(c.f.priority)+'</span>':'<span class="sub">Not set</span>')+'</td><td style="white-space:nowrap">'+(r.submittedAt?fd(r.submittedAt):'<span class="sub">Not yet</span>')+'</td><td>'+chip(r.status)+'</td><td><button class="btn'+(act!=='View'?' pri':'')+'" data-open="'+r.id+'">'+act+'</button></td></tr>'}).join(''):'<tr><td colspan="6"><div class="empty">No requests match these filters. <button class="link" data-act="resetF">Reset filters</button></div></td></tr>')+
+ '</tbody></table></div>'+pager(total,'list')+'</div></div>'+
+ '<div class="side">'+
+ '<div class="card"><div class="eyebrow">How it works</div><h2 style="font-size:20px;margin-top:4px">Quick guide</h2><ol class="guide"><li><span>1</span>Share intent</li><li><span>2</span>Assess options</li><li><span>3</span>Record outcome</li></ol></div>'+
+ '<div class="certnote"><b>Review is not certification</b>A request decision does not certify a product or guarantee delivery.</div></div></div>';
+}
+
+function formView(){
+ const fm=S.form,e=S.errs,r=fm.id?get(fm.id):null;
+ const isDraft=!r||r.status==='Draft';
+ const fld=(k,lab,reqd,inner)=>'<label class="f'+(k==='need'||k==='gaps'?' full':'')+'">'+'<span>'+esc(lab)+(reqd?' <span class="req">*</span>':' <span class="sub">(optional)</span>')+'</span>'+inner+(e[k]?'<span class="errmsg">'+esc(e[k])+'</span>':'')+'</label>';
+ const inp=k=>'<input type="text" id="f_'+k+'" value="'+esc(fm.f[k])+'" class="'+(e[k]?'err':'')+'">';
+ const sel=(k,opts,ph)=>'<select id="f_'+k+'" class="'+(e[k]?'err':'')+'"><option value="">'+ph+'</option>'+opts.map(o=>'<option'+(o===fm.f[k]?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+ const pc=r?pending(r):[];
+ let banner='';
+ if(r&&r.status==='Draft')banner='<div class="banner info"><b>'+esc(r.id)+' is a draft.</b> Only you can see it. It expires on '+fd(addDays(r.savedAt.split(' ')[0],CFG.draftDays))+' unless you save or submit it. Required fields are checked only when you submit.</div>';
+ else if(r)banner='<div class="banner info"><b>Editing '+esc(r.id)+' (currently V'+cur(r).v+', '+esc(r.status)+').</b> Resubmitting saves V'+(cur(r).v+1)+' and '+esc(nextLabel(r))+'. The ID stays the same and the reviewer sees the latest version.</div>';
+ return '<div class="head"><div><button class="link" data-nav="list">← Candidate requests</button><div class="eyebrow" style="margin-top:8px">Candidate intake</div><h1>'+(r&&r.status!=='Draft'?esc(cur(r).f.name):'Start with the business outcome')+'</h1><p>No YAML or Product Owner role needed. Submitted requests go to the governance team for review.</p></div></div>'+banner+
+ (Object.keys(e).length?'<div class="banner bad" role="alert"><b>'+Object.keys(e).length+' required '+(Object.keys(e).length>1?'items are':'item is')+' missing.</b> Fill the highlighted fields to submit, or save as a draft and finish later.</div>':'')+
+ (pc.length?'<div class="card" style="margin-bottom:16px"><h2>Answer the reviewer\'s questions</h2><p class="note">Your answers and any form changes are sent together when you resubmit.</p>'+pc.map((c,i)=>'<div class="thread"><div class="meta">'+esc(qLabel(c.q))+'</div><b>'+esc(c.text)+'</b><div class="meta">'+esc(c.by)+' · '+fd(c.at)+'</div><label class="f" style="margin-top:8px">Your answer<textarea id="fa_'+r.clar.indexOf(c)+'" class="'+(e['clar'+r.clar.indexOf(c)]?'err':'')+'">'+esc(fm.ans[r.clar.indexOf(c)]||'')+'</textarea>'+(e['clar'+r.clar.indexOf(c)]?'<span class="errmsg">'+esc(e['clar'+r.clar.indexOf(c)])+'</span>':'')+'</label></div>').join('')+'</div>':'')+
+ '<div class="card"><div class="fgrid">'+
+ fld('name','Proposed product name',1,inp('name'))+fld('owner','Proposed accountable owner',0,inp('owner'))+
+ fld('domain','Business domain',1,sel('domain',DOMAINS,'Select domain'))+fld('sponsor','Proposed business sponsor',0,inp('sponsor'))+
+ fld('consumers','Intended consumers',1,inp('consumers'))+fld('priority','Priority',1,sel('priority',['High','Medium','Low'],'Select priority'))+
+ fld('alt','Existing alternative',0,sel('alt',PRODUCTS,'No linked alternative'))+'<div></div>'+
+ fld('need','Business need and desired outcomes',1,'<textarea id="f_need" class="'+(e.need?'err':'')+'">'+esc(fm.f.need)+'</textarea>')+
+ fld('gaps','Existing alternatives and known gaps',1,'<textarea id="f_gaps" class="'+(e.gaps?'err':'')+'">'+esc(fm.f.gaps)+'</textarea>')+
+ '</div><div class="sec card qcard"><span class="pill">Six qualification questions</span><p class="note">Choose one response per question and add detail if it helps. Unknown is a valid answer but the reviewer may follow up on it.</p><div class="qgrid">'+
+ QS.map((q,i)=>'<div class="qbox"><label class="f"><span>'+(i+1)+'. '+esc(q)+' <span class="req">*</span></span><select id="q_'+i+'" class="'+(e['q'+i]?'err':'')+'"><option value="">Select a response</option>'+ANS.map(a=>'<option'+(a===fm.q[i].a?' selected':'')+'>'+a+'</option>').join('')+'</select></label>'+(e['q'+i]?'<span class="errmsg">'+esc(e['q'+i])+'</span>':'')+'<label class="f" style="margin-top:8px;font-weight:500">Additional details (optional)<textarea id="qd_'+i+'">'+esc(fm.q[i].d)+'</textarea></label></div>').join('')+
+ '</div></div><div class="actions"><button class="btn" data-nav="list">Cancel</button>'+(isDraft?'<button class="btn" data-act="saveDraft">Save draft</button><button class="btn pri" data-act="submit">Submit request</button>':'<button class="btn pri" data-act="submit">Resubmit as V'+(cur(r).v+1)+'</button>')+'</div></div>';
+}
+function nextLabel(r){
+ if(r.status==='Needs Clarification')return 'moves it back to In Review with '+r.reviewer;
+ if(r.status==='In Review')return 'keeps it In Review; '+r.reviewer+' is notified';
+ if(['Declined','Reuse-Enhance Existing'].includes(r.status))return 'reopens it In Review with the same reviewer, '+r.reviewer;
+ if(r.status==='Withdrawn')return r.reviewer?'returns it to In Review with '+r.reviewer:'returns it to Submitted';
+ return 'keeps it Submitted';
+}
+
+function readForm(){
+ const fm=S.form;FIELDS.forEach(([k])=>{const el=document.getElementById('f_'+k);if(el)fm.f[k]=el.value.trim()});
+ QS.forEach((_,i)=>{fm.q[i]={a:document.getElementById('q_'+i).value,d:document.getElementById('qd_'+i).value.trim()}});
+ document.querySelectorAll('[id^=fa_]').forEach(t=>{fm.ans[t.id.slice(3)]=t.value.trim()});
+}
+function validate(){
+ const fm=S.form,e={};FIELDS.forEach(([k,l,rq])=>{if(rq&&!fm.f[k])e[k]=l+' is required.'});
+ fm.q.forEach((x,i)=>{if(!x.a)e['q'+i]='Choose a response.'});
+ const r=fm.id&&get(fm.id);if(r)pending(r).forEach(c=>{const i=r.clar.indexOf(c);if(!fm.ans[i])e['clar'+i]='Answer this question.'});
+ return e;
+}
+function saveDraft(){
+ readForm();const fm=S.form,t=nowStamp();let r=fm.id&&get(fm.id);
+ if(!r){r={id:'DRF-'+String(D.seq.drf++).padStart(4,'0'),owner:me(),status:'Draft',versions:[{v:0}],clar:[],tl:[]};D.R.push(r);fm.id=r.id}
+ r.versions[0]={v:0,at:t,f:{...fm.f},q:fm.q.map(x=>({...x}))};r.savedAt=t;
+ S.errs={};render();toast('Draft '+r.id+' saved. It stays private to you until '+fd(addDays(TODAY,CFG.draftDays))+'.');
+}
+function submitForm(){
+ readForm();const e=validate();S.errs=e;
+ if(Object.keys(e).length){render();window.scrollTo(0,0);toast('Fill the highlighted fields to submit.');return}
+ const fm=S.form,t=nowStamp();let r=fm.id&&get(fm.id);
+ if(!r||r.status==='Draft'){
+  const old=r?r.id:null;const id='REQ-'+String(D.seq.req++).padStart(4,'0');
+  if(!r){r={owner:me(),clar:[],tl:[]};D.R.push(r)}
+  Object.assign(r,{id,status:'Submitted',submittedAt:t,reviewer:null,paused:0,versions:[{v:1,at:t,f:{...fm.f},q:fm.q.map(x=>({...x}))}]});
+  r.tl.push({status:'Submitted',label:'Submitted (V1)',note:old?'Draft '+old+' became '+id:'',at:t,by:me()});
+  D.N.forEach(n=>{if(n.id===old)n.id=id});
+  notifyGov(id,'New submission '+id+' '+fm.f.name+' is waiting for a reviewer.');
+  go('detail',id);toast(id+' submitted. Governance has been notified.');return;
+ }
+ resubmit(r,{f:{...fm.f},q:fm.q.map(x=>({...x}))},fm.ans);
+}
+function resubmit(r,data,answers){
+ const t=nowStamp(),prev=r.status,v=cur(r).v+1;
+ let n=0;r.clar.forEach((c,i)=>{if(!c.answer&&answers[i]){c.answer=answers[i];c.answeredAt=t;n++}});
+ r.versions.push({v,at:t,...data});
+ if(n)r.tl.push({label:'Clarification answered',note:n+' answer'+(n>1?'s':''),at:t,by:me(),ev:1});
+ if(prev==='Needs Clarification'){r.paused=(r.paused||0)+bizDays(r.clarSince,TODAY);delete r.clarSince;delete r.clarDue}
+ let next=prev==='Submitted'?'Submitted':r.reviewer?'In Review':'Submitted';
+ if(['Declined','Reuse-Enhance Existing'].includes(prev)){delete r.decision;delete r.decidedAt}
+ if(prev==='Withdrawn')delete r.withdrawnAt;
+ r.status=next;r.tl.push({status:next,label:next,note:'Resubmitted as V'+v+(prev!==next?' (was '+prev+')':''),at:t,by:me()});
+ if(r.reviewer)notify(r.reviewer,r.id,me()+' resubmitted '+r.id+' as V'+v+(n?' with '+n+' clarification answer'+(n>1?'s':''):'')+'. Status: '+next+'.');
+ else notifyGov(r.id,r.id+' was resubmitted as V'+v+' and is waiting for a reviewer.');
+ go('detail',r.id);toast(r.id+' resubmitted as V'+v+'. Status: '+next+'.');
+}
+
+function detailView(gov){
+ const r=get(S.id);if(!r)return '<div class="empty">Request not found.</div>';
+ const u=me(),own=r.owner===u,vi=r.versions.length-1,V=r.versions[vi],latest=vi===r.versions.length-1;
+ const canAct=gov&&r.reviewer===u&&r.status==='In Review';
+ let top='';
+ if(!gov&&own){
+  if(r.status==='Draft')top='<button class="btn pri" data-act="edit">Continue editing</button>';
+  else if(RESUB.includes(r.status))top=(['Submitted','In Review','Needs Clarification'].includes(r.status)?'<button class="btn warn" data-act="withdraw">Withdraw</button>':'')+'<button class="btn'+(r.status==='Needs Clarification'?'':' pri')+'" data-act="edit">Edit</button>';
+  else if(r.status==='Closed - No Response')top='<button class="btn pri" data-act="new">Start a new request</button>';
+ }
+ if(gov&&r.status==='Submitted'&&!r.reviewer)top='<button class="btn pri" data-act="assign">Assign to me</button>';
+ if(gov&&r.reviewer===u&&r.status==='In Review')top='<button class="btn" data-act="unassign">Unassign me</button>';
+ let ban='';
+ if(r.status==='Draft')ban='<div class="banner info">Draft, private to you. Expires '+fd(addDays(r.savedAt.split(' ')[0],CFG.draftDays))+'. It gets a REQ number when you submit.</div>';
+ if(r.status==='Needs Clarification'){const left=daysBetween(TODAY,r.clarDue);ban='<div class="banner warn"><b>'+(own?'The reviewer needs your answers.':'Waiting on the requester.')+'</b> Reply by '+fd(r.clarDue)+' ('+left+' days left) or the request closes as Closed - No Response. '+(own?'You\'ll get a reminder '+CFG.remindBefore+' days before.':'The SLA clock is paused.')+'</div>'}
+ if(r.status==='Withdrawn'){const until=fd(addDays(r.withdrawnAt.split(' ')[0],CFG.withdrawDays));ban='<div class="banner info">This request was withdrawn on '+fd(r.withdrawnAt)+'. '+(own?'You can':'The requester can')+' resubmit it until '+until+'. If it is not resubmitted by then, it will close automatically.</div>'}
+ if(r.status==='Closed - No Response')ban='<div class="banner bad">Closed because the clarification wasn\'t answered in time. Closed requests can\'t be reopened; start a new request to continue.</div>';
+ if(r.status==='Approved')ban='<div class="banner ok">Approved. This is the final step and the request can no longer be edited or resubmitted.</div>';
+ if(gov&&r.reviewer&&r.reviewer!==u&&!FINAL.includes(r.status)&&!OUTCOMES.includes(r.status))ban+='<div class="banner info">Assigned to '+esc(r.reviewer)+'. You can view it, but only the assigned reviewer can act on it.</div>';
+ if(gov&&r.status==='Submitted'&&!r.reviewer)ban+='<div class="banner info">Unassigned. Assign it to yourself to start the review; the status moves to In Review.</div>';
+ const f=V.f;
+ const dec=r.decision?'<div class="card" style="margin-bottom:16px;border-color:'+CHIP[r.decision.outcome][1]+'"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Decision</h2>'+chip(r.decision.outcome)+'</div>'+(r.decision.product?'<p style="margin:10px 0 0"><b>Existing product:</b> '+esc(r.decision.product)+'</p>':'')+'<p style="margin:8px 0 0"><b>Rationale:</b> '+esc(r.decision.rationale)+'</p><p class="note" style="margin:8px 0 0">'+esc(r.reviewer)+' · '+ft(r.decidedAt)+'</p>'+(!gov&&own&&r.status!=='Approved'?'<p class="note">You can edit and resubmit; it goes back to '+esc(r.reviewer)+' In Review.</p>':'')+'</div>':'';
+ const qa=V.q.map((x,i)=>{const cl=r.clar.filter(c=>c.q===i+1);const flag='';
+  return '<div class="qa"><div class="q">'+(i+1)+'. '+esc(QS[i])+' '+ansTag(x.a)+flag+'</div>'+(x.d?'<div class="sub" style="margin-top:4px">'+esc(x.d)+'</div>':'')+cl.map(threadHtml).join('')+(canAct&&latest?'<button class="link cqopen" data-cq="'+(i+1)+'" style="margin-top:6px;font-size:13px">+ Ask a question about this answer</button><div class="cqbox" id="cqb_'+(i+1)+'" hidden><textarea id="cq_'+(i+1)+'" placeholder="Your question to the requester about answer '+(i+1)+'"></textarea><button class="link" data-cqdrop="'+(i+1)+'" style="font-size:13px">Remove</button></div>':'')+'</div>'}).join('');
+ const gen=r.clar.filter(c=>c.q===0);
+ const clarCard=gen.length?'<div class="card sec"><h2>General clarification</h2>'+gen.map(threadHtml).join('')+'</div>':'';
+ const askCard=canAct&&latest?'<div class="card" id="askCard"><h2>Ask for clarification</h2><p class="note" style="margin:4px 0 10px">Use <b>+ Ask a question about this answer</b> under any of the six answers, or ask a general question here. All questions go together in one request.</p><label class="f" style="font-weight:500">General question (optional)<textarea id="cq_0" placeholder="Anything not tied to one answer"></textarea></label><div id="cqList" class="note" style="margin:8px 0">No questions yet.</div><button class="btn" data-act="askclar" id="askBtn" style="width:100%" disabled>Send clarification request</button><p class="note" style="margin:8px 0 0">The requester gets '+CFG.clarDays+' days to reply. The SLA clock pauses meanwhile.</p></div>':'';
+ const pend=!gov&&own&&r.status==='Needs Clarification'?pending(r):[];
+ const answerCard=pend.length?'<div class="card" style="margin-bottom:16px;border-color:#f3d3a6"><h2>Answer '+pend.length+' question'+(pend.length>1?'s':'')+' from '+esc(r.reviewer)+'</h2>'+pend.map(c=>{const i=r.clar.indexOf(c);return '<div class="thread"><div class="meta">'+esc(qLabel(c.q))+'</div><b>'+esc(c.text)+'</b><div class="meta">Asked '+fd(c.at)+'</div><label class="f" style="margin-top:8px">Your answer<textarea id="ia_'+i+'"></textarea></label></div>'}).join('')+'<div class="actions" style="justify-content:space-between;align-items:center"><button class="link" data-act="edit">Need to change the form too? Edit everything</button><button class="btn pri" data-act="answer">Send answers and resubmit as V'+(cur(r).v+1)+'</button></div></div>':'';
+ const decide=canAct&&latest?decideCard(r):'';
+ const side='<div class="side">'+askCard+(gov?'<div class="card"><h2>Reviewer assignment</h2><p style="margin:8px 0">'+(r.reviewer?'<b>'+esc(r.reviewer)+'</b>':'<span class="sub">Unassigned</span>')+'</p><div class="kv" style="margin:0"><div><small>Age (business days)</small>'+age(r)+'</div><div><small>Submitted</small>'+(r.submittedAt?fd(r.submittedAt):'-')+'</div></div></div>':'')+
+ '<div class="card"><h2>Request history</h2><ul class="tl" style="margin-top:12px">'+r.tl.filter(e=>e.label!=='Draft saved').slice().reverse().map(e=>'<li class="'+(e.status?'':'ev')+'"><b>'+esc(e.label)+(e.status&&OUTCOMES.includes(e.status)?'':'')+'</b><small>'+ft(e.at)+' · '+esc(e.by)+(e.note?' · '+esc(e.note):'')+'</small></li>').join('')+'</ul></div></div>';
+ return '<div class="head"><div><button class="link" data-nav="'+(gov?'gov':'list')+'">← '+(gov?'Review queue':'Candidate requests')+'</button><h1 style="margin-top:8px">'+esc(f.name||'Untitled draft')+'</h1><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+chip(r.status)+(r.status!=='Draft'?'<span class="pr">Submission V'+cur(r).v+'</span>':'')+(r.versions.length>1?'<span class="note">Last resubmitted '+ft(cur(r).at)+'</span>':'')+(f.priority?'<span class="pr">'+esc(f.priority)+' priority</span>':'')+(!own&&!gov?'<span class="note">Read-only: you are not the owner</span>':'')+'</div></div><div class="actions" style="margin:0">'+top+'</div></div>'+ban+
+ '<div class="grid2"><div>'+answerCard+dec+handoffCard(r,gov)+
+ '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2>Request intake</h2></div><div class="kv">'+
+ [['Request ID',r.id],['Domain',f.domain||'Not provided'],['Requester',r.owner],['Assigned reviewer',r.reviewer||'Unassigned'],['Proposed accountable owner',f.owner||'Not provided'],['Business sponsor',f.sponsor||'Not provided'],['Intended consumers',f.consumers],['Existing alternative',f.alt||'None linked']].map(x=>'<div><small>'+x[0]+'</small>'+esc(x[1]||'-')+'</div>').join('')+'</div>'+
+ '<div class="sec"><h3>Business need and desired outcomes</h3><p style="margin:0">'+esc(f.need||'-')+'</p></div><div class="sec"><h3>Existing alternatives and known gaps</h3><p style="margin:0">'+esc(f.gaps||'-')+'</p></div></div>'+
+ '<div class="card sec"><h2>Six qualification answers</h2>'+qa+'</div>'+clarCard+decide+'</div>'+side+'</div>';
+}
+function threadHtml(c){return '<div class="thread"><div class="meta">Round '+c.round+' · '+esc(c.by)+' asked '+fd(c.at)+'</div><b>'+esc(c.text)+'</b>'+(c.answer?'<div class="reply">'+esc(c.answer)+'<div class="meta">Answered '+ft(c.answeredAt)+'</div></div>':'<div class="pend" style="margin-top:6px">Waiting for the requester</div>')+'</div>'}
+function decideCard(r){
+ const d=S.dec||{};
+ return '<div class="card sec" id="decCard"><h2>Decision</h2><p class="note" style="margin:4px 0 0">Choose the outcome and explain it. The requester sees both.</p><div class="opts" role="radiogroup">'+
+ [['Approved','Final. No resubmission.'],['Reuse-Enhance Existing','Point to an existing product.'],['Declined','Requester may revise and resubmit.']].map(o=>'<label class="opt"><input type="radio" name="dec" value="'+o[0]+'"'+(d.o===o[0]?' checked':'')+'><span>'+o[0]+'<small>'+o[1]+'</small></span></label>').join('')+'</div>'+
+ (d.o==='Approved'?ownerPicker(r,d):'')+(d.o==='Reuse-Enhance Existing'?'<label class="f" style="margin-bottom:12px"><span>Existing product <span class="req">*</span></span><select id="decProd"><option value="">Select a product</option>'+PRODUCTS.map(p=>'<option'+(p===d.p?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+
+ '<label class="f"><span>Rationale <span class="req">*</span></span><textarea id="decWhy" placeholder="Why this outcome? Required for every decision.">'+esc(d.w||'')+'</textarea></label><div class="actions"><button class="btn pri" id="decBtn" data-act="decide" disabled>Submit decision</button></div><p class="note">To ask questions instead, use the clarification fields above.</p></div>';
+}
+function decValid(){const d=S.dec||{};return d.o&&(d.w||'').trim().length>0&&(d.o!=='Reuse-Enhance Existing'||d.p)&&(d.o!=='Approved'||d.ow)}
+
+function govView(){
+ const u=me(),f=S.gfl;
+ let rows=D.R.filter(r=>r.status!=='Draft');
+ const all=rows;
+ if(f.status)rows=rows.filter(r=>r.status===f.status);
+ if(f.pri)rows=rows.filter(r=>cur(r).f.priority===f.pri);
+ if(f.mine)rows=rows.filter(r=>r.reviewer===u&&['In Review','Needs Clarification'].includes(r.status));
+ const ord=['Submitted','In Review','Needs Clarification','Withdrawn','Approved','Reuse-Enhance Existing','Declined','Closed - No Response'];
+ rows.sort((a,b)=>ord.indexOf(a.status)-ord.indexOf(b.status)||(a.submittedAt>b.submittedAt?1:-1));
+ const total=rows.length;rows=pageRows(rows,'gov');
+ const c=s=>all.filter(r=>r.status===s).length;
+ const sel=(id,opts,v,a)=>'<select id="'+id+'"><option value="">'+a+'</option>'+opts.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+ return '<div class="head"><div><h1>Candidate Assessment Portal</h1><p>Review submitted candidate requests and take decision.</p></div></div>'+
+ '<div class="stats">'+[['Submitted','Waiting for reviewer assignment'],['In Review','Being reviewed'],['Needs Clarification','Waiting on requester']].map(x=>'<button class="stat" data-gst="'+x[0]+'"><b>'+c(x[0])+'</b><span>'+x[1]+'</span></button>').join('')+'<button class="stat" data-gst="__mine"><b>'+all.filter(r=>r.reviewer===u&&['In Review','Needs Clarification'].includes(r.status)).length+'</b><span>Assigned to you</span></button></div>'+
+ '<div class="card" style="margin-bottom:16px"><div class="fhead"><h2>Filters</h2><button class="link" data-act="resetG">Reset</button></div><div class="filters"><label class="f">Status'+statusSel('gStatus',f.status,false)+'</label><label class="f">Priority'+sel('gPri',['High','Medium','Low'],f.pri,'All priorities')+'</label></div>'+(f.mine?'<p class="note" style="margin:12px 0 0">Showing requests assigned to you that are In Review or Needs Clarification. <button class="link" data-act="resetG">Show all</button></p>':'')+'</div>'+
+ '<div class="tcard"><div style="padding:16px 16px 6px"><h2>Submitted Requests</h2></div><div class="scroll"><table><thead><tr><th>Request / business need</th><th>Requester / reviewer</th><th>Priority</th><th>Submitted</th><th title="Business days since submission, paused during Needs Clarification. Amber over '+CFG.amber+', red over '+CFG.red+'.">Age (SLA)</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+ (rows.length?rows.map(r=>{const v=cur(r);
+  return '<tr><td><button class="rt" data-gopen="'+r.id+'">'+esc(v.f.name)+'</button><div class="sub">'+esc(r.id)+' · '+esc(v.f.domain)+'</div></td><td>'+esc(r.owner)+'<div class="sub">'+(r.reviewer?esc(r.reviewer):'Unassigned')+'</div></td><td><span class="pr">'+esc(v.f.priority)+'</span></td><td style="white-space:nowrap">'+fd(r.submittedAt)+'</td><td>'+age(r)+'</td><td>'+chip(r.status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap">'+'<button class="btn" data-gopen="'+r.id+'">Review</button></div></td></tr>'}).join(''):'<tr><td colspan="7"><div class="empty">No requests match these filters.</div></td></tr>')+
+ '</tbody></table></div>'+pager(total,'gov')+'</div>';
+}
+
+function render(){
+ S.role=PAGE_ROLE[S.page]||'req';
+ renderNav();
+ const v=document.getElementById('view');
+ v.innerHTML=S.page==='list'?listView():S.page==='form'?formView():S.page==='detail'?detailView(false):S.page==='gov'?govView():S.page==='prd'?prdView():S.page==='pws'?pwsView():S.page==='rrq'?rrqView():S.page==='rrd'?rrdView():detailView(true);
+ const ab=document.getElementById('askBtn');if(ab)updAsk();
+ const db=document.getElementById('decBtn');if(db)db.disabled=!decValid();
+}
+function updAsk(){const qs=[...document.querySelectorAll('[id^=cq_]')].filter(x=>x.value.trim());const n=qs.length;const b=document.getElementById('askBtn');b.disabled=!n;b.textContent=n?'Send '+n+' question'+(n>1?'s':''):'Send clarification request';const l=document.getElementById('cqList');if(l)l.textContent=n?'Ready to send: '+qs.map(x=>x.id==='cq_0'?'General':'Answer '+x.id.slice(3)).join(', '):'No questions yet.'}
+function modal(title,body,okText,fn){
+ const L=document.getElementById('layer');L.innerHTML='<div class="modal"><div class="card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><p>'+body+'</p><div class="actions"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mOk">'+esc(okText)+'</button></div></div></div>';
+ document.getElementById('mNo').onclick=()=>L.innerHTML='';document.getElementById('mOk').onclick=()=>{L.innerHTML='';fn()};document.getElementById('mOk').focus();
+}
+function startForm(id){
+ const r=id&&get(id);const c=r?cur(r):null;
+ S.form={id:id||null,f:c?{...c.f}:{name:'',domain:'',consumers:'',owner:'',sponsor:'',priority:'',alt:'',need:'',gaps:''},q:c?c.q.map(x=>({...x})):QS.map(()=>({a:'',d:''})),ans:{}};
+ go('form',id);
+}
+function assign(id){const r=get(id),t=nowStamp();r.reviewer=me();r.status='In Review';r.tl.push({status:'In Review',label:'In Review',note:'Assigned to '+me(),at:t,by:me()});notify(r.owner,id,id+' is now In Review with '+me()+'.');toast(id+' assigned to you and moved to In Review.');render()}
+
+document.addEventListener('click',ev=>{
+
+ const t=ev.target.closest('button,[data-ntf]');if(!t)return;const ds=t.dataset;
+ 
+
+ if(ds.cq){t.hidden=true;const b=document.getElementById('cqb_'+ds.cq);b.hidden=false;b.querySelector('textarea').focus();return}
+ if(ds.cqdrop){const b=document.getElementById('cqb_'+ds.cqdrop);b.hidden=true;b.querySelector('textarea').value='';b.previousElementSibling.hidden=false;updAsk();return}
+ if(ds.nav){go(ds.nav==='list'?'list':ds.nav);return}
+ if(ds.open){const r=get(ds.open);if(r.status==='Draft'&&r.owner===me())startForm(r.id);else go('detail',ds.open);return}
+ if(ds.gopen){S.dec=null;go('gdetail',ds.gopen);return}
+ if(ds.assign){assign(ds.assign);return}
+ if(ds.pg){const[k,n]=ds.pg.split(':');S.pg[k]=+n;render();return}
+ if(ds.gst){S.pg.gov=1;S.gfl={status:ds.gst==='__mine'?'':ds.gst,pri:'',mine:ds.gst==='__mine'};render();return}
+ if(ds.vv!==undefined){S.vv=+ds.vv;render();return}
+ if(ds.popen){S.tab='ov';go('pws',ds.popen);return}
+ if(ds.ropen){S.rtab='art';go('rrd',ds.ropen);return}
+ if(ds.reqopen){go('detail',ds.reqopen);return}
+ if(ds.greqopen){S.dec=null;go('gdetail',ds.greqopen);return}
+ if(ds.tab){S.tab=ds.tab;render();return}
+ if(ds.rtab){S.rtab=ds.rtab;render();return}
+ if(ds.rst!==undefined){S.rfl=ds.rst;render();return}
+ if(ds.act&&regAct(ds.act,ds))return;
+ const a=ds.act;if(!a)return;
+ const r=S.id&&get(S.id);
+ if(a==='readall'){D.N.forEach(n=>{if(n.to===me())n.read=true});renderNav()}
+ else if(a==='new')startForm(null);
+ else if(a==='resetF'){S.pg.list=1;S.fl={own:'all',status:'',pri:'',dom:''};render()}
+ else if(a==='resetG'){S.pg.gov=1;S.gfl={status:'',pri:''};render()}
+ else if(a==='saveDraft')saveDraft();
+ else if(a==='submit')submitForm();
+ else if(a==='edit')startForm(r.id);
+ else if(a==='withdraw')modal('Withdraw '+r.id+'?','The review stops'+(r.reviewer?' and '+esc(r.reviewer)+' is notified':'')+'. You can resubmit it until '+fd(addDays(TODAY,CFG.withdrawDays))+'. If it is not resubmitted by then, it will close automatically.','Withdraw request',()=>{const t2=nowStamp();if(r.status==='Needs Clarification'){r.paused=(r.paused||0)+bizDays(r.clarSince,TODAY)}r.status='Withdrawn';r.withdrawnAt=t2;r.tl.push({status:'Withdrawn',label:'Withdrawn',note:'Closes automatically on '+fd(addDays(TODAY,CFG.withdrawDays))+' unless resubmitted',at:t2,by:me()});if(r.reviewer)notify(r.reviewer,r.id,me()+' withdrew '+r.id+'.');render();toast(r.id+' withdrawn.')});
+ else if(a==='answer'){const ans={};let miss=0;pending(r).forEach(c=>{const i=r.clar.indexOf(c);const v=document.getElementById('ia_'+i).value.trim();if(!v){miss++;document.getElementById('ia_'+i).classList.add('err')}ans[i]=v});if(miss){toast('Answer every question before resubmitting.');return}const c=cur(r);resubmit(r,{f:{...c.f},q:c.q.map(x=>({...x}))},ans)}
+ else if(a==='assign')assign(r.id);
+ else if(a==='unassign'){const t2=nowStamp();r.tl.push({status:'Submitted',label:'Submitted',note:me()+' unassigned',at:t2,by:me()});r.reviewer=null;r.status='Submitted';toast(r.id+' is back in the unassigned queue.');render()}
+ else if(a==='askclar'){const t2=nowStamp();const round=(r.clar.reduce((m,c)=>Math.max(m,c.round),0))+1;let n=0;document.querySelectorAll('[id^=cq_]').forEach(x=>{const v=x.value.trim();if(v){r.clar.push({q:+x.id.slice(3),round,text:v,by:me(),at:t2,answer:null});n++}});r.status='Needs Clarification';r.clarSince=TODAY;r.clarDue=addDays(TODAY,CFG.clarDays);r.tl.push({status:'Needs Clarification',label:'Needs Clarification',note:n+' question'+(n>1?'s':'')+', reply by '+fd(r.clarDue),at:t2,by:me()});notify(r.owner,r.id,r.id+' needs clarification. '+me()+' asked '+n+' question'+(n>1?'s':'')+'. Reply by '+fd(r.clarDue)+'.');toast('Clarification sent. '+r.id+' is now Needs Clarification.');render()}
+ else if(a==='decide'){if(!decValid())return;const d=S.dec,t2=nowStamp();r.status=d.o;r.decidedAt=t2;r.decision={outcome:d.o,rationale:d.w.trim(),product:d.o==='Reuse-Enhance Existing'?d.p:undefined};const pid=d.o==='Approved'?handoff(r,d.ow):null;r.tl.push({status:d.o,label:d.o,note:d.p&&d.o==='Reuse-Enhance Existing'?d.p.split(' ')[0]:d.o==='Approved'?(pid?'Product '+pid+' created':'Product handoff blocked'):'',at:t2,by:me()});notify(r.owner,r.id,'Decision on '+r.id+': '+d.o+(r.decision.product?' ('+r.decision.product.split(' ')[0]+')':'')+'.');S.dec=null;toast('Decision recorded: '+d.o+'. The requester has been notified.'+(d.o==='Approved'?(r.handoff.state==='Created'?' Product '+r.handoff.product+' created.':' Product handoff blocked.'):''));render()}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target,id=t.id;
+ if(regChange(t))return;
+ if(['fOwn','fStatus','fPri'].includes(id))S.pg.list=1;if(['gStatus','gPri'].includes(id))S.pg.gov=1;
+ if(id==='fOwn'){S.fl.own=t.value;render()}else if(id==='fStatus'){S.fl.status=t.value;render()}else if(id==='fPri'){S.fl.pri=t.value;render()}else if(id==='fDom'){S.fl.dom=t.value;render()}
+ else if(id==='gStatus'){S.gfl.status=t.value;render()}else if(id==='gPri'){S.gfl.pri=t.value;render()}
+ else if(t.name==='dec'){readDec();S.dec.o=t.value;const y=window.scrollY;render();window.scrollTo(0,y)}
+ else if(id==='decProd'){readDec();document.getElementById('decBtn').disabled=!decValid()}
+});
+function readDec(){S.dec=S.dec||{};const w=document.getElementById('decWhy');if(w)S.dec.w=w.value;const p=document.getElementById('decProd');if(p)S.dec.p=p.value;const o=document.getElementById('decOwner');if(o)S.dec.ow=o.value}
+document.addEventListener('input',ev=>{const id=ev.target.id;if(id.startsWith('cq_'))updAsk();if(id==='decWhy'){readDec();document.getElementById('decBtn').disabled=!decValid()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(S.drop){S.drop=false;renderNav()}document.getElementById('layer').innerHTML=''}});
+S.page='list';
+render();
+}
+</script>
+</body>
+</html>
